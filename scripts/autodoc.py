@@ -1513,6 +1513,7 @@ def create_module_docs() -> None:
             fdesc.write(".. This document is automatically generated. Don't edit it!\n\n")
 
             write_index(fdesc, str(targetdir))
+            fdesc.write("\n`MUI Classes <mui-classes/>`_\n")
             fdesc.write("\n`Function Index <functionindex>`_\n")
     except IOError as e:
         raise IOError(f"Error writing index file: {e}") from e
