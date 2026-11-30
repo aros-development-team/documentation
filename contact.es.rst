@@ -23,21 +23,6 @@ Las listas de correo
 Hay disponibles un par de listas de correo relacionadas con AROS,
 principalmente para quienes prefieren recibir la información de esta manera:
 
-+ `AROS Developer`__
-
-  Esta es la lista de correo del desarrollador, donde ocurren las discusiones
-  acerca del desarrollo de AROS. Se recomienda **altamente** a los
-  desarrolladores que se unan a esta lista, ya que, de otra manera, será difícil
-  mantenerse al día con los desarrollos actuales. Ya que no hay *tantos*
-  desarrolladores AROS, el volumen de esta lista es generalmente bastante bajo,
-  pero puede elevarse bastante durante las discusiones acaloradas.
-
-  .. Note:: Los pedidos de suscripción a esta lista no se manejan automáticamente,
-            sino que cada pedido es verificado por el administrador de la lista.
-            Así que podría haber alguna demora desde el momento en que tú envías
-            un pedido de suscripción hasta que en realidad te conviertes en miembro.
-
-
 + `AROS CVS`__
 
   Esta es una lista de correo únicamente de lectura para desarrolladores, a la
@@ -55,6 +40,5 @@ principalmente para quienes prefieren recibir la información de esta manera:
 Sigue los enlaces a las páginas administrativas para información sobre cómo
 suscribirse, retirarse, acceder a los archivos y otras funciones útiles.
 
-__ https://mail.aros.org/mailman/listinfo/aros-dev
 __ https://sourceforge.net/projects/aros/lists/aros-cvs
 __ https://sourceforge.net/projects/aros/lists/aros-website

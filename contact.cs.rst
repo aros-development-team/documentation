@@ -23,20 +23,6 @@ Mailing listy
 K dispozici je několik mailing listů týkajících se AROSu, určených hlavně pro
 ty, kdo dávají přednost získávání informací touto cestou:
 
-+ `AROS Developer`__
-
-  Vývojářský mailing list, kde se konají diskuze o vývoji AROSu. Vývojářům je
-  **vřele** doporučeno se k tomuto listu připojit, protože jinak bude těžké
-  udržet krok s aktuálním vývojem.
-  Zatím v něm není *příliš* mnoho AROS vývojářů, takže jeho objem je většinou
-  poměrně nízký, ale během vášnivých diskuzí se může značně zvýšit.
-
-  .. Poznámka:: Přihlášení k odběru tohoto listu nejsou zpracovávány automaticky,
-                ale každý požadavek je ověřen administrátorem listu, takže
-                může být určité spoždění mezi požadavkem o přihlášení k odběru
-                a okamžikem, kdy se opravdu staneš členem.
-
-
 + `AROS CVS`__
 
   Read-only mailing list pro vývojáře, kam jsou automaticky zasílány logy vždy,
@@ -54,6 +40,5 @@ Použij následující odkazy na administrační stránky pro získání informa
 o přihlášení k mailing listu a odhlášení se z něj, přístupu k archivům
 a dalších užitečných funkcích.
 
-__ https://mail.aros.org/mailman/listinfo/aros-dev
 __ https://sourceforge.net/projects/aros/lists/aros-cvs
 __ https://sourceforge.net/projects/aros/lists/aros-website

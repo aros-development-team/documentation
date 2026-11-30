@@ -24,22 +24,6 @@ Er zijn verschillende AROS-gerelateerde mailing lijsten beschikbaar,
 voornamelijk voor mensen die hun informatie liever op deze manier ontvangen.
 De voertaal is Engels, hou hier a.u.b. rekening mee:
 
-+ `AROS Ontwikkelaars`__
-
-  Dit is de mailing lijst voor ontwikkelaars, waar over de ontwikkeling
-  van AROS gediscussieerd wordt. Het is ontwikkelaars **zeer** aan te raden
-  om te abonneren op deze lijst, omdat het anders vrij moeilijk wordt om op
-  de hoogte te blijven van de nieuwste ontwikkelingen. Omdat er niet *zoveel*
-  AROS ontwikkelaars zijn is er in de regel weinig verkeer op deze lijst, maar
-  dat kan flink toenemen tijdens verhitte discussies.
-
-  .. Opmerking:: Inschrijvingen voor deze lijst worden niet automatisch
-                 afgehandeld - elke aanvraag moet namelijk goedgekeurd
-                 worden door de administrateur van de lijst. Het kan dus zijn
-                 dat er enige vertraging zit tussen de aanvraag en het
-                 tijdstip waarop u lid wordt.
-
-
 + `AROS CVS`__
 
   Dit is een alleen-lezen ontwikkelaars mailing lijst, waar automatisch logs
@@ -57,6 +41,5 @@ De voertaal is Engels, hou hier a.u.b. rekening mee:
 Volg de links naar de administratieve pagina's voor informatie over hoe u uzelf
 kunt aan- en afmelden, archieven kunt inzien en enkele andere handige functies.
 
-__ https://mail.aros.org/mailman/listinfo/aros-dev
 __ https://sourceforge.net/projects/aros/lists/aros-cvs
 __ https://sourceforge.net/projects/aros/lists/aros-website

@@ -23,21 +23,6 @@ Mailinglisten
 Es gibt ein paar AROS-bezogene Mailinglisten, vor allem für Leute, die
 Informationen lieber auf diesem Weg erhalten:
 
-+ `AROS Developer`__
-
-  Auf dieser Mailingliste finden Diskussionen über die Entwicklung von AROS
-  statt. Es wird Entwicklern **dringend** empfohlen, diese Mailingliste zu
-  abonnieren, da es sonst recht schwierig wird, auf dem neuesten Stand zu
-  bleiben. Da es nicht *so* viele AROS-Entwickler gibt, ist das Volumen der
-  Liste im Allgemeinen recht niedrig. Es kann aber sehr hoch werden, wenn
-  hitzige Diskussionen stattfinden.
-
-  .. Note:: Abonnement-Anfragen für diese Liste werden nicht automatisch gehandhabt,
-            sondern jede Anfrage wird vom Listenverwalter geprüft. Deshalb kann
-            es einige Verzögerung geben zwischen der Anfrage und der Erteilung der
-            Mitgliedschaft.
-
-
 + `AROS CVS`__
 
   Von dieser Entwickler-Mailingliste kann nur gelesen werden. Immer wenn etwas
@@ -55,6 +40,5 @@ Informationen lieber auf diesem Weg erhalten:
 Folge den Links zu den Verwaltungsseiten, um Informationen über Anmeldung,
 Abmeldung, Zugang zu den Archiven und weitere nützliche Funktionen zu bekommen.
 
-__ https://mail.aros.org/mailman/listinfo/aros-dev
 __ https://sourceforge.net/projects/aros/lists/aros-cvs
 __ https://sourceforge.net/projects/aros/lists/aros-website

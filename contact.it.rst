@@ -23,22 +23,6 @@ Mailing List
 Sono disponibili alcune mailing list dedicate ad AROS, pensate soprattutto per
 chi preferisce ricevere le informazioni in questo modo:
 
-+ `AROS Developer`__
-
-  La mailing list ufficiale degli sviluppatori di AROS, dove si discute dello
-  sviluppo del sistema operativo. È **altamente** raccomandato agli sviluppatori
-  di iscriversi a questa lista, altrimenti sarà piuttosto difficile tenersi
-  aggiornati sugli sviluppi in corso. Poiché il numero di programmatori attivi
-  non è altissimo, il traffico su questa mailing list è di norma piuttosto
-  limitato, anche se durante discussioni accese può aumentare in modo
-  considerevole.
-
-  .. Nota:: Le iscrizioni a questa mailing list non avvengono automaticamente,
-            ma previa autorizzazione degli amministratori. Per cui potrebbe
-            passare un po' di tempo dal momento della richiesta di iscrizione
-            all'effettiva possibilità di parteciparvi.
-
-
 + `AROS CVS`__
 
   Una mailing list a sola lettura in cui vengono inviati automaticamente i log
@@ -56,6 +40,5 @@ chi preferisce ricevere le informazioni in questo modo:
 Seguite i link alle pagine di amministrazione delle mailing list per iscrivervi,
 rimuovervi, consultare gli archivi e accedere ad altre funzioni utili.
 
-__ https://mail.aros.org/mailman/listinfo/aros-dev
 __ https://sourceforge.net/projects/aros/lists/aros-cvs
 __ https://sourceforge.net/projects/aros/lists/aros-website

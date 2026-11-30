@@ -23,20 +23,6 @@ Postituslistat
 AROS:iin liittyviä postituslistoja on olemassa muutamia, lähinnä niille jotka
 haluavat saada tietoa tätä kautta:
 
-+ `AROS Developer`__
-
-  Tämä on kehittäjien postituslista jolla keskustelut AROS:in kehittämisen
-  tiimoilta pidetään. On **erittäin** suositeltavaa kaikkien kehittäjien
-  liittyä tälle listalle, sillä muutoin tämän hetkisen kehitystilanteen
-  seuraaminen on melkoisen vaikeaa. Koska AROS-kehittäjiä ei kuitenkaan ole
-  mahdottoman montaa, on listan liikenne yleisesti ottaen melko vähäistä,
-  mutta voi muuttua vilkkaaksi jos keskustelut kuumenevat.
-
-  .. Note:: Tälle listalle liittymistä ei ole automatisoitu. Listan
-            ylläpito tarkistaa kaikki liittymispyynnöt, joten voi mennä tovi
-            pyynnön lähettämisestä ennen kuin olet listan jäsen.
-
-
 + `AROS CVS`__
 
   Tämä on vain lukua varten tarkoitettu kehittäjien postituslista, jolle
@@ -54,6 +40,5 @@ haluavat saada tietoa tätä kautta:
 Saadaksesi tietoa kuinka liittyä ja erota listoilta, sekä kuinka arkistoja
 käytetään, seuraa alla olevia linkkejä.
 
-__ https://mail.aros.org/mailman/listinfo/aros-dev
 __ https://sourceforge.net/projects/aros/lists/aros-cvs
 __ https://sourceforge.net/projects/aros/lists/aros-website
