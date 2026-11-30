@@ -22,11 +22,7 @@ If you are interested in AROS development and in fresh news, you can also visit 
 and what may need your hand for porting, you can give a sight to `The definitive AROS platform capability list`__,
 which probably contains most of the informations you need.
 
-<<<<<<< HEAD
-And please continue visiting `AROSWorld`__, with its 400+ users base and its new fresh look!
-=======
 And please continue visiting aros-exec *(dead link removed)*, with its 400+ users base and its new fresh look!
->>>>>>> master
 
 
 __ http://kalamatee.blogspot.com/
