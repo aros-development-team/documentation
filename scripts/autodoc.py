@@ -1215,24 +1215,6 @@ def create_module_docs() -> None:
         reqtools_stub_docs.write(str(targetdir), module_titles)
         function_index.add_list(reqtools_stub_docs.docfilename, reqtools_stub_docs)
 
-    # m68k-only BCPL compatibility vectors are outside the library scan roots.
-    bcpl_dir = TOPDIR / "arch" / "m68k-all" / "dos"
-    bcpl_docs = LibDocList()
-    bcpl_docs.read(str(bcpl_dir), name="m68k-bcpl")
-    if bcpl_docs.doclist:
-        bcpl_docs.docfilename = module_output_registry.claim("m68k-bcpl", bcpl_dir)
-        bcpl_docs.write(str(targetdir), module_titles)
-        function_index.add_list(bcpl_docs.docfilename, bcpl_docs)
-
-    # ARM-native PL011 Bluetooth UART resource lives below the standard scan roots.
-    pl011bt_path = TOPDIR / "arch" / "arm-native" / "soc" / "broadcom" / "2708" / "bluetooth"
-    pl011bt_docs = LibDocList()
-    pl011bt_docs.read(str(pl011bt_path), filenames=("pl011bt_init.c",))
-    if pl011bt_docs.doclist:
-        pl011bt_docs.docfilename = module_output_registry.claim("pl011bt", pl011bt_path)
-        pl011bt_docs.write(str(targetdir), module_titles)
-        function_index.add_list(pl011bt_docs.docfilename, pl011bt_docs)
-
     # Vulkan library vectors share a HIDD source directory.
     vulkan_path = TOPDIR / "workbench" / "hidds" / "vulkan"
     vulkan_docs = LibDocList()
