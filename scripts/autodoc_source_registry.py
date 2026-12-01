@@ -9,8 +9,10 @@ from typing import Optional, Tuple
 
 
 _OUTPUT = re.compile(r"[a-z][a-z0-9_.-]*\Z")
-_ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols"))
+_ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols",
+                           "scan", "depth", "group", "output_prefix"))
 _KINDS = frozenset(("library", "hidd"))
+_SCANS = frozenset(("files", "directory", "tree"))
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,7 @@ class SourceDeclaration:
     filenames: Optional[Tuple[str, ...]]
     output: str
     expected_symbols: Optional[Tuple[str, ...]] = None
+    from_tree: bool = False
 
 
 def _relative_path(value, origin, field, allow_separator=True):
@@ -52,8 +55,8 @@ def _within_source(root, relative, origin):
 def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceDeclaration, ...]:
     """Validate declarations before reading any API source or writing output.
 
-    Each .ini is an independent single-source declaration. Directory scans are
-    deliberately non-recursive; file subsets use exact names, never globs.
+    Each .ini declares one source group. Tree scans expand into independent
+    per-directory declarations; file subsets use exact names, never globs.
     """
     registry_dir = Path(registry_dir)
     source_root = Path(source_root)
@@ -77,7 +80,7 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
         if parser.sections() != ["source"] or parser.defaults():
             raise ValueError(f"{config_file}: expected exactly one [source] section")
         values = dict(parser.items("source", raw=True))
-        if set(values) - _ALLOWED_KEYS or not {"kind", "path", "output"}.issubset(values):
+        if set(values) - _ALLOWED_KEYS or not {"kind", "path"}.issubset(values):
             raise ValueError(f"{config_file}: invalid or missing source keys")
         kind = values["kind"].strip()
         if kind not in _KINDS:
@@ -86,41 +89,62 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
         directory = _within_source(source_root, rel, config_file)
         if not directory.is_dir():
             raise ValueError(f"{config_file}: missing source directory: {directory}")
-        output = values["output"].strip()
-        if not _OUTPUT.fullmatch(output):
-            raise ValueError(f"{config_file}: invalid output name {output!r}")
-        if output in outputs:
-            raise ValueError(f"{config_file}: duplicate output {output!r} in {outputs[output]}")
-        outputs[output] = config_file
+        scan = values.get("scan", "files" if "files" in values else "directory").strip()
+        if scan not in _SCANS:
+            raise ValueError(f"{config_file}: unsupported scan {scan!r}")
 
-        if "files" in values:
-            raw_names = values["files"].strip()
-            if not raw_names:
-                raise ValueError(f"{config_file}: empty files list")
-            names = tuple(name.strip() for name in raw_names.split(","))
-            if len(set(names)) != len(names):
-                raise ValueError(f"{config_file}: duplicate source filename")
-            for name in names:
-                _relative_path(name, config_file, "files", allow_separator=False)
-                if not name.endswith(".c"):
-                    raise ValueError(f"{config_file}: expected .c filename: {name!r}")
-            filenames = names
+        if scan == "tree":
+            if set(values).intersection(("files", "output", "expected_symbols")):
+                raise ValueError(f"{config_file}: tree cannot use files, output or expected_symbols")
+            if values.get("group", "").strip() != "directory":
+                raise ValueError(f"{config_file}: tree requires group = directory")
+            raw_depth = values.get("depth", "").strip()
+            if not raw_depth.isdecimal() or int(raw_depth) < 1:
+                raise ValueError(f"{config_file}: tree requires a positive depth")
+            prefix = values.get("output_prefix", "").strip()
+            if not _OUTPUT.fullmatch(prefix):
+                raise ValueError(f"{config_file}: invalid output_prefix {prefix!r}")
+            depth = int(raw_depth)
+            groups = {}
+            frontier = [directory]
+            for level in range(depth + 1):
+                if not frontier:
+                    break
+                children = []
+                for parent in frontier:
+                    for path in sorted(parent.iterdir()):
+                        if path.is_dir():
+                            if path.is_symlink():
+                                raise ValueError(f"{config_file}: symlinked tree directory: {path}")
+                            if level < depth:
+                                children.append(path)
+                        elif path.is_file() and path.name.endswith(".c"):
+                            groups.setdefault(parent, []).append(path.name)
+                frontier = children
+            if not groups:
+                raise ValueError(f"{config_file}: tree has no source .c files")
+            selections = []
+            for parent in sorted(groups):
+                relative = parent.relative_to(directory)
+                suffix = "-".join(relative.parts) if relative.parts else directory.name
+                selections.append((parent, tuple(groups[parent]), prefix + suffix, True))
         else:
-            filenames = None
-            names = tuple(p.name for p in sorted(directory.glob("*.c")))
-
-        if not names:
-            raise ValueError(f"{config_file}: no source .c files selected")
-        for name in names:
-            path = directory / name
-            if not path.is_file():
-                raise ValueError(f"{config_file}: missing source: {path}")
-            normalized = path.resolve()
-            if not normalized.is_relative_to(source_root.resolve()):
-                raise ValueError(f"{config_file}: source file escapes AROS root: {path}")
-            if normalized in source_files:
-                raise ValueError(f"{config_file}: duplicate source {path}, registered by {source_files[normalized]}")
-            source_files[normalized] = config_file
+            if set(values).intersection(("depth", "group", "output_prefix")):
+                raise ValueError(f"{config_file}: {scan} cannot use tree options")
+            if "output" not in values:
+                raise ValueError(f"{config_file}: missing output")
+            if scan == "files" and "files" not in values:
+                raise ValueError(f"{config_file}: files scan requires files")
+            if scan == "directory" and "files" in values:
+                raise ValueError(f"{config_file}: directory scan cannot use files")
+            if scan == "files":
+                raw_names = values["files"].strip()
+                if not raw_names:
+                    raise ValueError(f"{config_file}: empty files list")
+                names = tuple(name.strip() for name in raw_names.split(","))
+            else:
+                names = tuple(p.name for p in sorted(directory.glob("*.c")))
+            selections = [(directory, names, values["output"].strip(), False)]
 
         expected_symbols = None
         if "expected_symbols" in values:
@@ -131,6 +155,29 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
                         for symbol in expected_symbols) or
                     len(set(expected_symbols)) != len(expected_symbols)):
                 raise ValueError(f"{config_file}: invalid expected_symbols")
-        sources.append(SourceDeclaration(config_file, kind, directory, filenames,
-                                         output, expected_symbols))
+
+        for selected_dir, names, output, from_tree in selections:
+            if not _OUTPUT.fullmatch(output):
+                raise ValueError(f"{config_file}: invalid output name {output!r}")
+            if output in outputs:
+                raise ValueError(f"{config_file}: duplicate output {output!r} in {outputs[output]}")
+            outputs[output] = config_file
+            if not names or len(set(names)) != len(names):
+                raise ValueError(f"{config_file}: missing or duplicate source filenames")
+            for name in names:
+                _relative_path(name, config_file, "files", allow_separator=False)
+                if not name.endswith(".c"):
+                    raise ValueError(f"{config_file}: expected .c filename: {name!r}")
+                path = selected_dir / name
+                if not path.is_file():
+                    raise ValueError(f"{config_file}: missing source: {path}")
+                normalized = path.resolve()
+                if not normalized.is_relative_to(source_root.resolve()):
+                    raise ValueError(f"{config_file}: source file escapes AROS root: {path}")
+                if normalized in source_files:
+                    raise ValueError(f"{config_file}: duplicate source {path}, registered by {source_files[normalized]}")
+                source_files[normalized] = config_file
+            filenames = names if scan in ("files", "tree") else None
+            sources.append(SourceDeclaration(config_file, kind, selected_dir, filenames,
+                                             output, expected_symbols, from_tree))
     return tuple(sources)

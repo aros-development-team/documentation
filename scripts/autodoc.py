@@ -1327,48 +1327,6 @@ def create_module_docs() -> None:
         png_datatype_docs.write(str(targetdir), module_titles)
         function_index.add_list(png_datatype_docs.docfilename, png_datatype_docs)
 
-    # ReAction AutoDocs live in class-specific directories outside module roots.
-    reaction_root = TOPDIR / "workbench" / "classes" / "reaction"
-    for classname in (
-        'bevel',
-        'bitmap',
-        'button',
-        'checkbox',
-        'chooser',
-        'clicktab',
-        'drawlist',
-        'fuelgauge',
-        'getfile',
-        'getfont',
-        'getscreenmode',
-        'glyph',
-        'integer',
-        'label',
-        'layout',
-        'led',
-        'listbrowser',
-        'page',
-        'palette',
-        'penmap',
-        'radiobutton',
-        'requester',
-        'scroller',
-        'slider',
-        'space',
-        'speedbar',
-        'string',
-        'textfield',
-        'window',
-    ):
-        class_path = reaction_root / classname
-        class_docs = LibDocList()
-        class_docs.read(str(class_path), name="reaction-" + classname)
-        if class_docs.doclist:
-            class_docs.docfilename = module_output_registry.claim(
-                class_docs.docfilename, class_path)
-            class_docs.write(str(targetdir), module_titles)
-            function_index.add_list(class_docs.docfilename, class_docs)
-
     # AHI device AutoDocs are outside the module search roots.
     ahi_dir = TOPDIR / "workbench" / "devs" / "AHI" / "Device"
     ahi_docs = LibDocList()
@@ -1458,8 +1416,11 @@ def create_module_docs() -> None:
     # Independently declared source groups: no per-path builder edits.
     source_registry = load_source_registry(
         Path(__file__).resolve().parent / "autodoc-sources.d", TOPDIR)
+    tree_output_counts = {}
     for source_entry in source_registry:
         source_dir = source_entry.directory
+        if source_entry.from_tree:
+            tree_output_counts.setdefault(source_entry.origin, 0)
         if source_entry.output in module_output_registry.owners:
             raise ValueError("Registered AutoDoc output name already claimed: " +
                              str(source_entry.origin))
@@ -1470,6 +1431,8 @@ def create_module_docs() -> None:
         docs.read(str(source_dir), name=source_entry.output,
                   filenames=source_entry.filenames)
         if not docs.doclist:
+            if source_entry.from_tree:
+                continue
             raise ValueError("Registered source has no recognized AutoDocs: " +
                              str(source_entry.origin))
         # Different APIs may legitimately share a source DIRECTORY (for
@@ -1501,6 +1464,11 @@ def create_module_docs() -> None:
         docs.write(str(targetdir), module_titles)
         if source_entry.kind == "library":
             function_index.add_list(docs.docfilename, docs)
+        if source_entry.from_tree:
+            tree_output_counts[source_entry.origin] += 1
+    for origin, count in tree_output_counts.items():
+        if count == 0:
+            raise ValueError("Registered tree has no recognized AutoDocs: " + str(origin))
 
     # print index file
     index_file = targetdir / "index.en.rst"
