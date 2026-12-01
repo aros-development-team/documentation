@@ -1,7 +1,7 @@
 # AutoDoc source declarations
 
 The generator loads every `*.ini` file in this directory, in filename order.
-Each file declares one independent source group; no central list is edited.
+Each file declares one source group; no central list is edited.
 
 ```ini
 [source]
@@ -12,10 +12,20 @@ output = sdio
 ```
 
 `kind` is `library` or `hidd`. `path` is relative to the AROS source root.
-`files` is an optional comma-separated list of exact `.c` basenames;
-omitting it scans the directory's immediate `.c` files, not subdirectories.
-`output` selects the page name. Library entries enter the function index;
-HIDD entries retain their separate HIDD output format.
+`scan` selects `files`, `directory`, or `tree`. If omitted, `files` selects
+`files` mode; otherwise `directory` is used (the original behavior).
+
+- `files`: `files` lists exact `.c` basenames; `output` names the page.
+- `directory`: selects immediate `.c` files; `output` names the page.
+- `tree`: selects `.c` files from the root through `depth` subdirectory
+  levels (positive integer). Requires `group = directory` and
+  `output_prefix`; each source directory gets a page named by the prefix
+  plus its root-relative directory path, joined with hyphens. `files`,
+  `output` and `expected_symbols` are not valid in tree mode.
+
+Library entries enter the function index; HIDD entries retain their
+separate HIDD output format. Tree directories without recognized AutoDocs
+are skipped, as in the original per-class generator scans.
 
 Missing sources, unknown options, duplicate selections, output collisions
 and unsupported kinds fail the build. New independent source groups add a
