@@ -1205,44 +1205,6 @@ def create_module_docs() -> None:
         poseidon_docs.write(str(targetdir), module_titles)
         function_index.add_list(poseidon_docs.docfilename, poseidon_docs)
 
-    # The Bluetooth library sources sit below the outer Bluetooth directory.
-    bluetooth_path = TOPDIR / "rom" / "bluetooth" / "bluetooth"
-    bluetooth_docs = LibDocList()
-    bluetooth_docs.read(str(bluetooth_path))
-    if bluetooth_docs.doclist:
-        bluetooth_docs.docfilename = module_output_registry.claim("bluetooth", bluetooth_path)
-        bluetooth_docs.write(str(targetdir), module_titles)
-        function_index.add_list(bluetooth_docs.docfilename, bluetooth_docs)
-
-    # Colorwheel conversion APIs live outside the default module roots.
-    colorwheel_path = TOPDIR / "workbench" / "classes" / "gadgets" / "colorwheel"
-    colorwheel_docs = LibDocList()
-    colorwheel_docs.read(str(colorwheel_path), name="colorwheel")
-    if colorwheel_docs.doclist:
-        colorwheel_docs.docfilename = module_output_registry.claim(
-            colorwheel_docs.docfilename, colorwheel_path)
-        colorwheel_docs.write(str(targetdir), module_titles)
-        function_index.add_list(colorwheel_docs.docfilename, colorwheel_docs)
-
-    # pthread is a link library outside the module search roots.
-    pthread_path = TOPDIR / "compiler" / "pthread"
-    pthread_docs = LibDocList()
-    pthread_docs.read(str(pthread_path))
-    if pthread_docs.doclist:
-        pthread_docs.docfilename = module_output_registry.claim("pthread", pthread_path)
-        pthread_docs.write(str(targetdir), module_titles)
-        function_index.add_list(pthread_docs.docfilename, pthread_docs)
-
-    # MiamiPanel is nested within AROSTCP, outside the module scan roots.
-    miamipanel_dir = TOPDIR / "workbench" / "network" / "stacks" / "AROSTCP" / "MUI.MiamiPanel"
-    miamipanel_docs = LibDocList()
-    miamipanel_docs.read(str(miamipanel_dir), name="miamipanel")
-    if miamipanel_docs.doclist:
-        miamipanel_docs.docfilename = module_output_registry.claim(
-            miamipanel_docs.docfilename, miamipanel_dir)
-        miamipanel_docs.write(str(targetdir), module_titles)
-        function_index.add_list(miamipanel_docs.docfilename, miamipanel_docs)
-
     # ReqTools static-link wrappers reside below the module scan depth.
     reqtools_stub_dir = TOPDIR / "workbench" / "libs" / "reqtools" / "stubs"
     reqtools_stub_docs = LibDocList()
