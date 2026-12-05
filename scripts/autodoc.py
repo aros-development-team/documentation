@@ -1196,16 +1196,6 @@ def create_module_docs() -> None:
         poseidon_docs.write(str(targetdir), module_titles)
         function_index.add_list(poseidon_docs.docfilename, poseidon_docs)
 
-    # ReqTools static-link wrappers reside below the module scan depth.
-    reqtools_stub_dir = TOPDIR / "workbench" / "libs" / "reqtools" / "stubs"
-    reqtools_stub_docs = LibDocList()
-    reqtools_stub_docs.read(str(reqtools_stub_dir), name="reqtools-stubs")
-    if reqtools_stub_docs.doclist:
-        reqtools_stub_docs.docfilename = module_output_registry.claim(
-            "reqtools-stubs", reqtools_stub_dir)
-        reqtools_stub_docs.write(str(targetdir), module_titles)
-        function_index.add_list(reqtools_stub_docs.docfilename, reqtools_stub_docs)
-
     # Vulkan library vectors share a HIDD source directory.
     vulkan_path = TOPDIR / "workbench" / "hidds" / "vulkan"
     vulkan_docs = LibDocList()
@@ -1250,25 +1240,6 @@ def create_module_docs() -> None:
             libdocs.docfilename = module_output_registry.claim(libdocs.docfilename, docpath)
             libdocs.write(str(targetdir), module_titles)
             function_index.add_list(libdocs.docfilename, libdocs)
-
-    # The PNG datatype's direct interface is distinct from png.library.
-    png_datatype_path = TOPDIR / "workbench" / "classes" / "datatypes" / "png"
-    png_datatype_docs = LibDocList()
-    png_datatype_docs.read(str(png_datatype_path))
-    if png_datatype_docs.doclist:
-        png_datatype_docs.docfilename = module_output_registry.claim("png_datatype", png_datatype_path)
-        png_datatype_docs.write(str(targetdir), module_titles)
-        function_index.add_list(png_datatype_docs.docfilename, png_datatype_docs)
-
-    # AHI device AutoDocs are outside the module search roots.
-    ahi_dir = TOPDIR / "workbench" / "devs" / "AHI" / "Device"
-    ahi_docs = LibDocList()
-    ahi_docs.read(str(ahi_dir), name="ahi_device")
-    if ahi_docs.doclist:
-        ahi_docs.docfilename = module_output_registry.claim(
-            ahi_docs.docfilename, ahi_dir)
-        ahi_docs.write(str(targetdir), module_titles)
-        function_index.add_list(ahi_docs.docfilename, ahi_docs)
 
     # Envoy library APIs and service-local vectors.
     envoy_root = TOPDIR / "workbench" / "network" / "envoy"
