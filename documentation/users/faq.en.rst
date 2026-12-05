@@ -18,8 +18,8 @@ Can I ask a question?
 ---------------------
 
 Of course you can. There are several places where you can ask questions, discuss
-AROS, and find help. The AROS developer mailing lists and Slack channels are
-listed on the `AROS Git repository wiki`__ . There are also community forums
+AROS, and find help. The the Slack channel and the Github project page are
+listed on the `contact page`__ . There are also community forums
 and discussions on various Amiga-related forums, where you may find people
 with experience using AROS and other Amiga-like systems.
 
@@ -30,7 +30,7 @@ background and practical information.
 This FAQ will be updated as useful questions and answers arise, but community
 discussions and the development channels are likely to contain more recent information.
 
-__ https://github.com/aros-development-team/AROS/wiki
+__ ../contact
 
 
 What is AROS all about?
@@ -136,8 +136,10 @@ We hope to offer a preprocessor which you can use on your code which will
 change any code that might break with AROS and/or warn you about such code.
 
 Porting programs from AmigaOS to AROS is currently mostly a matter of a simple
-recompilation, with the occasional tweak here and there. There are of course
+recompilation, with the occasional `tweak here and there`__. There are of course
 programs for which this is not true, but it holds for most modern ones.
+
+__ http://developers.aros.org/documentation/app-dev/portable.html
 
 
 What hardware architectures is AROS available for?
@@ -159,17 +161,9 @@ sam440-ppc and darwin-ppc.
 Why are you using Linux and X11?
 --------------------------------
 
-We use Linux and X11 to speed up development. For example, if you implement
-a new function to open a window you can simply write that single function and
-don't have to write hundreds of other functions in layers.library,
-graphics.library, a slew of device drivers and the rest that that function
-might need to use.
-
-The goal for AROS is of course to be independent of Linux and X11 (but it
-would still be able to run on them if people really wanted to), and that is
-slowly becoming a reality with the native versions of AROS. We still need to
-use Linux for development though, since some development tools haven't been
-ported to AROS yet.
+We use Linux and X11 to speed up development. For example, if a driver
+isn't available for a native port we can still continue by using the X11
+wrapper. Another advantage is that we can use the GNU debugger.
 
 
 How do you intend to make AROS portable?
@@ -207,17 +201,16 @@ What do I do if AROS won't compile?
 -----------------------------------
 
 Please provide details of the problem, including the command you used to
-build AROS and any error messages you received, and ask for help on the
-AROS Developer Mailing List__ or in the AROS Slack channel. These are the
-appropriate places for discussing build problems and other issues related
-to AROS development, and are where developers and other people familiar
-with the build system can help diagnose the problem.
+build AROS and any error messages you received, and ask for help in the 
+`AROS Slack channel`__. This is an appropriate place for discussing build
+problems and other issues related to AROS development, and is where developers
+and other people familiar with the build system can help diagnose the problem.
 
 You do not need to be an established AROS developer to ask for help with a
 build problem. If you are building AROS from source, you are already
 working with the development environment.
 
-__ https://www.aros.org/
+__ ../contact#slack
 
 
 Will AROS have memory protection, SVM, RT, ...?
@@ -315,8 +308,7 @@ What programming languages are available?
 
 GCC (C, C++) is available both as native and as cross compiler.
 
-The languages that are available natively are Python_, Regina_, Lua_
-and Hollywood_:
+The languages that are available natively are Python_, Regina_ and Lua_:
 
 + Python is a scripting language which has become quite popular, because of
   its nice design and features (object-oriented programming, module system,
@@ -332,13 +324,11 @@ and Hollywood_:
   AROS port has been extended by two modules: siamiga and zulu. The first one
   has some simple graphics commands, the latter is an interface to Zune.
 
-+ Hollywood is a commercial programming language for multimedia applications
-  including games. You can buy a version for i386-aros (ABI v0).
-
 .. _Python: https://www.python.org/
 .. _Regina: https://regina-rexx.sourceforge.io/
 .. _Lua: https://www.lua.org/
-.. _Hollywood: http://www.airsoftsoftwair.com/
+
+.. FIXME: pyaros is stone old. Check if there is a more recent version
 
 
 Why is there no m68k emulator in AROS?
@@ -375,7 +365,7 @@ AROS is a volunteer project. It is not owned or operated by a company, and
 nobody is paid by the project to work on it.
 
 The project was started in 1995 by Aaron Digulla. Today it is maintained by
-Nick Andrews (Kalamatee) and Matthias Rustler (mazze). They are responsible
+Nick Andrews (Kalamatee) and Matthias Rustler (Mazze). They are responsible
 for the project's direction and decisions, and are ultimately accountable for
 its ongoing development, its infrastructure and its preservation.
 
@@ -405,10 +395,9 @@ __ https://github.com/aros-development-team
 How are decisions made?
 -----------------------
 
-Changes are proposed, discussed and reviewed in the open: on the developer
-mailing list, in the development Slack channel, and in issues and pull
-requests on GitHub. Everyone is welcome to take part in those discussions,
-and different opinions and ideas are encouraged.
+Changes are proposed, discussed and reviewed in the open: in the development
+Slack channel, and in issues and pull requests on GitHub. Everyone is welcome
+to take part in those discussions, and different opinions and ideas are encouraged.
 
 The final decision on what is accepted into AROS, and on the direction the
 project takes, rests with the maintainers. Decisions are made with the whole
@@ -474,8 +463,8 @@ More people becoming actively involved in AROS is something the project
 wants to see. The way in is the same for everybody:
 
 1. Fork the repository on GitHub and submit improvements as pull requests.
-2. Join the developer mailing list or the Slack channel and take part in the
-   discussion, particularly before starting on a larger change.
+2. Join the Slack channel and take part in the    discussion, particularly
+   before starting on a larger change.
 3. Read and follow the contribution guidelines, the pull request process and
    the code of conduct in the source repository (``CONTRIBUTING.md`` and
    ``PULL_REQUESTS.md``).
@@ -649,8 +638,7 @@ Who speaks for the AROS project?
 
 The maintainers named under `Who runs the AROS project?`_ speak for the
 project. Official information is published on this website, in the source
-repository, and through the project's developer mailing list and
-development channels.
+repository, and through the project's Slack development channel.
 
 AROS is discussed in many other places, including forums and social media,
 by people who use it, write software for it, or simply have an interest in
@@ -678,8 +666,9 @@ rather than a polished, end-user-oriented release. Their configuration is theref
 intended to provide a consistent environment for testing current AROS development,
 rather than to represent a definitive choice of desktop appearance or user experience.
 
-Why dont the nightly builds use "nice" themes?
-----------------------------------------------
+
+Why don't the nightly builds use "nice" themes?
+-----------------------------------------------
 
 The problem is that "nice" is subjective. There is no default theme that
 will satisfy everyone, and changing the upstream default whenever somebody
