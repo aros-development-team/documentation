@@ -1362,6 +1362,8 @@ def create_module_docs() -> None:
         Path(__file__).resolve().parent / "autodoc-sources.d", TOPDIR)
     tree_output_counts = {}
     for source_entry in source_registry:
+        if source_entry.kind == "shell":
+            continue
         source_dir = source_entry.directory
         if source_entry.from_tree:
             tree_output_counts.setdefault(source_entry.origin, 0)
@@ -1509,11 +1511,8 @@ def create_shell_docs() -> None:
         TOPDIR / "workbench" / "c",
         TOPDIR / "workbench" / "rexxc",
         TOPDIR / "workbench" / "c" / "shellcommands",
-        TOPDIR / "workbench" / "network" / "common" / "C",
-        TOPDIR / "workbench" / "c" / "Unpack",
         TOPDIR / "workbench" / "c" / "Shell",
         TOPDIR / "workbench" / "c" / "R",
-        TOPDIR / "workbench" / "c" / "Identify",
         TOPDIR / "workbench" / "c" / "Partition",
         TOPDIR / "workbench" / "c" / "Decoration",
         TOPDIR / "workbench" / "c" / "iprefs"
@@ -1526,6 +1525,15 @@ def create_shell_docs() -> None:
     shelldocs = ShellDocList()
     for sdir in srcdirs:
         shelldocs.read(str(sdir))
+    for entry in load_source_registry(
+            Path(__file__).resolve().parent / "autodoc-sources.d", TOPDIR):
+        if entry.kind != "shell":
+            continue
+        previous = len(shelldocs.doclist)
+        shelldocs.read(str(entry.directory), filenames=entry.filenames)
+        if len(shelldocs.doclist) == previous:
+            raise ValueError("Registered shell source has no recognized AutoDocs: " +
+                             str(entry.origin))
     # The Regina programs and RexxMast are commands, not library entry points.
     regina_dir = regina_source_dir()
     if regina_dir is not None:

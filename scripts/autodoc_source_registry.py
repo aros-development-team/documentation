@@ -11,7 +11,7 @@ from typing import Optional, Tuple
 _OUTPUT = re.compile(r"[a-z][a-z0-9_.-]*\Z")
 _ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols",
                            "scan", "depth", "group", "output_prefix"))
-_KINDS = frozenset(("library", "hidd"))
+_KINDS = frozenset(("library", "hidd", "shell"))
 _SCANS = frozenset(("files", "directory", "tree"))
 
 
@@ -20,14 +20,14 @@ class SourceDeclaration:
     """Describe one validated C source selection and its output name.
 
     Origin is the INI declaration; directory and filenames select
-    the source files; kind selects the parser and output names
-    the generated page.
+    source files. Kind selects the parser; output names the library or
+    HIDD page, while Shell commands retain their own AutoDoc names.
     """
     origin: Path
     kind: str
     directory: Path
     filenames: Optional[Tuple[str, ...]]
-    output: str
+    output: Optional[str]
     expected_symbols: Optional[Tuple[str, ...]] = None
     from_tree: bool = False
 
@@ -94,6 +94,8 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
             raise ValueError(f"{config_file}: unsupported scan {scan!r}")
 
         if scan == "tree":
+            if kind == "shell":
+                raise ValueError(f"{config_file}: shell tree scan is not supported")
             if set(values).intersection(("files", "output", "expected_symbols")):
                 raise ValueError(f"{config_file}: tree cannot use files, output or expected_symbols")
             if values.get("group", "").strip() != "directory":
@@ -131,7 +133,10 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
         else:
             if set(values).intersection(("depth", "group", "output_prefix")):
                 raise ValueError(f"{config_file}: {scan} cannot use tree options")
-            if "output" not in values:
+            if kind == "shell":
+                if "output" in values or "expected_symbols" in values:
+                    raise ValueError(f"{config_file}: shell cannot use output or expected_symbols")
+            elif "output" not in values:
                 raise ValueError(f"{config_file}: missing output")
             if scan == "files" and "files" not in values:
                 raise ValueError(f"{config_file}: files scan requires files")
@@ -144,7 +149,8 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
                 names = tuple(name.strip() for name in raw_names.split(","))
             else:
                 names = tuple(p.name for p in sorted(directory.glob("*.c")))
-            selections = [(directory, names, values["output"].strip(), False)]
+            output = values["output"].strip() if kind != "shell" else None
+            selections = [(directory, names, output, False)]
 
         expected_symbols = None
         if "expected_symbols" in values:
@@ -157,11 +163,12 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
                 raise ValueError(f"{config_file}: invalid expected_symbols")
 
         for selected_dir, names, output, from_tree in selections:
-            if not _OUTPUT.fullmatch(output):
-                raise ValueError(f"{config_file}: invalid output name {output!r}")
-            if output in outputs:
-                raise ValueError(f"{config_file}: duplicate output {output!r} in {outputs[output]}")
-            outputs[output] = config_file
+            if kind != "shell":
+                if not _OUTPUT.fullmatch(output):
+                    raise ValueError(f"{config_file}: invalid output name {output!r}")
+                if output in outputs:
+                    raise ValueError(f"{config_file}: duplicate output {output!r} in {outputs[output]}")
+                outputs[output] = config_file
             if not names or len(set(names)) != len(names):
                 raise ValueError(f"{config_file}: missing or duplicate source filenames")
             for name in names:
