@@ -11,12 +11,14 @@ files = sdio_init.c
 output = sdio
 ```
 
-`kind` is `library` or `hidd`. `path` is relative to the AROS source root.
+`kind` is `library`, `hidd`, or `shell`. `path` is relative to the AROS source root.
 `scan` selects `files`, `directory`, or `tree`. If omitted, `files` selects
 `files` mode; otherwise `directory` is used (the original behavior).
 
-- `files`: `files` lists exact `.c` basenames; `output` names the page.
-- `directory`: selects immediate `.c` files; `output` names the page.
+- `files`: `files` lists exact `.c` basenames.
+- `directory`: selects immediate `.c` files.
+
+For library and HIDD declarations, `output` names the page.
 - `tree`: selects `.c` files from the root through `depth` subdirectory
   levels (positive integer). Requires `group = directory` and
   `output_prefix`; each source directory gets a page named by the prefix
@@ -26,6 +28,12 @@ output = sdio
 Library entries enter the function index; HIDD entries retain their
 separate HIDD output format. Tree directories without recognized AutoDocs
 are skipped, as in the original per-class generator scans.
+
+Shell entries use `kind = shell`, `path` and optional `files`; no `output`
+is accepted because each command AutoDoc names its own page. Shell entries
+support `files` and `directory` scans only; `tree` and `expected_symbols`
+are not supported for Shell entries. A selected Shell directory must contain
+at least one recognized AutoDoc.
 
 Missing sources, unknown options, duplicate selections, output collisions
 and unsupported kinds fail the build. New independent source groups add a
