@@ -86,7 +86,7 @@ AD_REGX = re.compile(r"""
 ^[/*\s]{4,4}NAME
 .*?
 )
-^\*{7,}/
+^\*{7,}(?:/|\r?\n\*/)
 """, re.VERBOSE | re.MULTILINE | re.DOTALL)
 
 # Regex for a title
@@ -607,6 +607,9 @@ class LibAutoDoc(AutoDoc):
                 self.titles["SYNOPSIS"] = syn
             #else => use normal text autodoc format
 
+        if "\n" in self.docname:
+            self.rst_title = " ".join(self.docname.split())
+
     def write(self, fdesc, titles):
         """Write autodoc to file.
 
@@ -617,8 +620,9 @@ class LibAutoDoc(AutoDoc):
                         Write them in the given capitalization.
         """
 
-        fdesc.write(self.docname + "\n")
-        fdesc.write("=" * len(self.docname) + "\n\n")
+        heading = getattr(self, "rst_title", self.docname)
+        fdesc.write(heading + "\n")
+        fdesc.write("=" * len(heading) + "\n\n")
         AutoDoc.write(self, fdesc, titles)
         fdesc.write("\n")
 
@@ -892,7 +896,7 @@ class LibDocList:
                 tablesep = (("=" * 74) + " ") * 4
                 fdesc.write(tablesep + "\n")
                 for docnr, doc in enumerate(self.doclist):
-                    tocname = f"`{doc.docname}`_"
+                    tocname = f"`{getattr(doc, 'rst_title', doc.docname)}`_"
                     tocname = tocname.ljust(75)
                     fdesc.write(tocname)
                     if (docnr + 1) % 4 == 0:
