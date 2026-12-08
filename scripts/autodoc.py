@@ -278,24 +278,42 @@ class FunctionIndex:
 
     def __init__(self):
         """Initialize the mapping from function names to their source modules."""
-        self.funcdict: Dict[str, List[str]] = {}
+        self.funcdict: Dict[str, Dict[str, Tuple[str, bool]]] = {}
 
     def add_list(self, docpath: str, libdocs: 'LibDocList') -> None:
-        """Add functions from a library documentation list."""
+        """Index source-backed functions, including historical NAME descriptions."""
         for ldoc in libdocs.doclist:
-            if ldoc.docname.endswith("()"):
-                paths = self.funcdict.setdefault(ldoc.docname, [])
-                if docpath not in paths:
-                    paths.append(docpath)
+            name = ldoc.docname
+            historical = not name.endswith("()")
+            if not historical:
+                anchor = name[:-2].lower()
+            else:
+                # Historical NAME fields can include a description. Do not
+                # treat similarly formatted constants or tables as functions.
+                match = re.fullmatch(
+                    r'([A-Za-z_][A-Za-z0-9_]*)(?:[ \t]*-[ \t]+[^\r\n]+)?', name)
+                if not match or not re.search(
+                        r'\b' + re.escape(match.group(1)) + r'\s*\(',
+                        ldoc.titles.get("SYNOPSIS", "")):
+                    continue
+                name = match.group(1) + "()"
+                from docutils import nodes
+                anchor = nodes.make_id(getattr(ldoc, "rst_title", ldoc.docname))
+            self.funcdict.setdefault(name, {}).setdefault(docpath,
+                                                           (anchor, historical))
 
     def write(self, fdesc) -> None:
         """Write every module target, qualifying ambiguous function names."""
         entries = []
         for func in sorted(self.funcdict):
             paths = self.funcdict[func]
-            for path in sorted(paths):
-                label = func if len(paths) == 1 else "%s (%s)" % (func, path)
-                entries.append("`%s <%s#%s>`__" % (label, path, func[:-2].lower()))
+            # Keep established unqualified links when a new historical
+            # description introduces another module for the same function.
+            native_count = sum(not historical for _, historical in paths.values())
+            for path, (anchor, historical) in sorted(paths.items()):
+                unqualified = len(paths) == 1 or (not historical and native_count == 1)
+                label = func if unqualified else "%s (%s)" % (func, path)
+                entries.append("`%s <%s#%s>`__" % (label, path, anchor))
         width = max([74] + [len(entry) for entry in entries])
         tablesep = (("=" * width) + " ") * 4
         fdesc.write("==============\nFunction Index\n==============\n\n")
