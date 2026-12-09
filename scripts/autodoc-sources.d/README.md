@@ -25,6 +25,13 @@ For library and HIDD declarations, `output` names the page.
   plus its root-relative directory path, joined with hyphens. `files`,
   `output` and `expected_symbols` are not valid in tree mode.
 
+For historical library sources with nonstandard comment terminators,
+`format = legacy` opts in to the legacy parser. It is allowed only with
+`kind = library` and an explicit `files` list. Legacy section aliases
+(`DESCRIPTION`, `NOTE`, `PORTABILITY`, `DIAGNOSTICS`, `AUTHOR`) retain their
+contents in the generated Function/Notes sections; ordinary sources remain
+on the unchanged standard parser.
+
 Library entries enter the function index; HIDD entries retain their
 separate HIDD output format. Tree directories without recognized AutoDocs
 are skipped, as in the original per-class generator scans.
