@@ -10,7 +10,7 @@ from typing import Optional, Tuple
 
 _OUTPUT = re.compile(r"[a-z][a-z0-9_.-]*\Z")
 _ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols",
-                           "scan", "depth", "group", "output_prefix"))
+                           "scan", "depth", "group", "output_prefix", "format"))
 _KINDS = frozenset(("library", "hidd", "shell"))
 _SCANS = frozenset(("files", "directory", "tree"))
 
@@ -30,6 +30,7 @@ class SourceDeclaration:
     output: Optional[str]
     expected_symbols: Optional[Tuple[str, ...]] = None
     from_tree: bool = False
+    parser_format: str = "standard"
 
 
 def _relative_path(value, origin, field, allow_separator=True):
@@ -92,6 +93,11 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
         scan = values.get("scan", "files" if "files" in values else "directory").strip()
         if scan not in _SCANS:
             raise ValueError(f"{config_file}: unsupported scan {scan!r}")
+        parser_format = values.get("format", "standard").strip()
+        if parser_format not in ("standard", "legacy"):
+            raise ValueError(f"{config_file}: unsupported parser format {parser_format!r}")
+        if parser_format == "legacy" and (kind != "library" or scan != "files"):
+            raise ValueError(f"{config_file}: legacy requires library/files selection")
 
         if scan == "tree":
             if kind == "shell":
@@ -186,5 +192,6 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
                 source_files[normalized] = config_file
             filenames = names if scan in ("files", "tree") else None
             sources.append(SourceDeclaration(config_file, kind, selected_dir, filenames,
-                                             output, expected_symbols, from_tree))
+                                             output, expected_symbols, from_tree,
+                                             parser_format))
     return tuple(sources)

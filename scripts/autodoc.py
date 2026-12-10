@@ -89,6 +89,25 @@ AD_REGX = re.compile(r"""
 ^\*{7,}(?:/|\r?\n\*/)
 """, re.VERBOSE | re.MULTILINE | re.DOTALL)
 
+# Opt-in legacy net.lib blocks. Unlike AD_REGX, do not consume the next
+# AutoDoc when a preceding block has a missing or different terminator.
+LEGACY_AD_REGX = re.compile(r"""
+^/\*{6,}[^\r\n]*\r?\n
+(
+  (?:(?!^/\*{6,})[\s\S])*?
+  ^[/*\s]{4,8}NAME[/*\s]*?$
+  (?:(?!^/\*{6,})[\s\S])*?
+)
+(?:^\*{7,}(?:/|\r?\n\*/|\r?\n\*\r?\n\*/)|^\*/)
+""", re.VERBOSE | re.MULTILINE)
+
+LEGACY_TITLES_REGX = re.compile(r"""
+^[/*\s]{4,8}
+(NAME|FORMAT|SYNOPSIS|LOCATION|FUNCTION|DESCRIPTION|INPUTS|TAGS|RESULT|
+ EXAMPLE|NOTES|NOTE|PORTABILITY|DIAGNOSTICS|AUTHOR|BUGS|SEE\ ALSO|
+ INTERNALS|HISTORY|TEMPLATE)[/*\s]*?$
+""", re.VERBOSE)
+
 # Regex for a title
 TITLES_REGX = re.compile(r"""
 ^[/\*\s]{4,4}
@@ -332,7 +351,7 @@ class AutoDoc:
     docname (function or command name e.g. "Draw") and docfilename (lower case docname)
     """
 
-    def __init__(self, content: str):
+    def __init__(self, content: str, legacy: bool = False):
         """Constructor. Reads and parses autodoc string.
 
         Arguments:
@@ -345,10 +364,19 @@ class AutoDoc:
 
         current_title = None
         for line in content.splitlines():
-            match = TITLES_REGX.match(line)
+            match = (LEGACY_TITLES_REGX if legacy else TITLES_REGX).match(line)
             if match:
-                current_title = match.group(1)
-                self.titles[current_title] = ""
+                source_title = match.group(1)
+                current_title = ({"DESCRIPTION": "FUNCTION", "NOTE": "NOTES",
+                                  "PORTABILITY": "NOTES", "DIAGNOSTICS": "NOTES",
+                                  "AUTHOR": "NOTES"}.get(source_title, source_title)
+                                 if legacy else source_title)
+                # Legacy NOTE/PORTABILITY and related sections may coexist;
+                # append them instead of silently overwriting earlier text.
+                if current_title not in self.titles or not legacy:
+                    self.titles[current_title] = ""
+                if legacy and source_title in ("PORTABILITY", "DIAGNOSTICS", "AUTHOR"):
+                    self.titles[current_title] += " " + source_title.title() + ":\n"
             elif current_title:
                 self.titles[current_title] += (" " + line.expandtabs())[4:] + "\n"
 
@@ -529,7 +557,7 @@ class LibAutoDoc(AutoDoc):
     """Autodoc class for library functions (shared and static).
     """
 
-    def __init__(self, content):
+    def __init__(self, content, legacy=False):
         """Constructor. Reads and parses autodoc string.
 
         Arguments:
@@ -537,7 +565,7 @@ class LibAutoDoc(AutoDoc):
         content - String of autodoc text chunk without sourrounding comment lines
         """
 
-        AutoDoc.__init__(self, content)
+        AutoDoc.__init__(self, content, legacy=legacy)
         self.rettype = ""
         self.parameters = []
 
@@ -802,7 +830,8 @@ class LibDocList:
 
     def read(self, srcdir: str, name: Optional[str] = None,
              filenames: Optional[Tuple[str, ...]] = None,
-             names: Optional[Tuple[str, ...]] = None) -> None:
+             names: Optional[Tuple[str, ...]] = None,
+             parser_format: str = "standard") -> None:
         """Scan directory for autodocs.
 
         Reads all *.c files of the given directory and scans them for autodocs.
@@ -818,6 +847,9 @@ class LibDocList:
             logging.warning(f"Source directory {srcdir} does not exist")
             return
 
+        if parser_format not in ("standard", "legacy"):
+            raise ValueError("Unsupported library AutoDoc parser format: " + parser_format)
+        pattern = LEGACY_AD_REGX if parser_format == "legacy" else AD_REGX
         self.docfilename = name if name else src_path.name
 
         c_files = ([src_path / name for name in filenames]
@@ -827,9 +859,9 @@ class LibDocList:
             try:
                 with codecs.open(str(filepath), 'r', encoding='latin-1') as filehandle:
                     content = filehandle.read()  # read whole file
-                    for ad_entry in AD_REGX.findall(content):
+                    for ad_entry in pattern.findall(content):
                         try:
-                            adoc = LibAutoDoc(ad_entry)
+                            adoc = LibAutoDoc(ad_entry, legacy=(parser_format == "legacy"))
                             if names is not None and adoc.docname not in names:
                                 continue
                             DOC_AUDIT.recognize()
@@ -1347,8 +1379,13 @@ def create_module_docs() -> None:
             docs = LibDocList()
         else:
             docs = HiddDocList()
-        docs.read(str(source_dir), name=source_entry.output,
-                  filenames=source_entry.filenames)
+        if source_entry.kind == "library":
+            docs.read(str(source_dir), name=source_entry.output,
+                      filenames=source_entry.filenames,
+                      parser_format=source_entry.parser_format)
+        else:
+            docs.read(str(source_dir), name=source_entry.output,
+                      filenames=source_entry.filenames)
         if not docs.doclist:
             if source_entry.from_tree:
                 continue
