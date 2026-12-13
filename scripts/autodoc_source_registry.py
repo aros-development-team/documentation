@@ -10,8 +10,8 @@ from typing import Optional, Tuple
 
 _OUTPUT = re.compile(r"[a-z][a-z0-9_.-]*\Z")
 _ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols",
-                           "scan", "depth", "group", "output_prefix", "format"))
-_KINDS = frozenset(("library", "hidd", "shell"))
+                           "scan", "depth", "group", "output_prefix", "format", "role"))
+_KINDS = frozenset(("library", "hidd", "shell", "source_root"))
 _SCANS = frozenset(("files", "directory", "tree"))
 
 
@@ -31,6 +31,7 @@ class SourceDeclaration:
     expected_symbols: Optional[Tuple[str, ...]] = None
     from_tree: bool = False
     parser_format: str = "standard"
+    root_role: Optional[str] = None
 
 
 def _relative_path(value, origin, field, allow_separator=True):
@@ -71,6 +72,7 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
     sources = []
     outputs = {}
     source_files = {}
+    root_selections = set()
     for config_file in sorted(registry_dir.glob("*.ini")):
         if config_file.is_symlink() or not config_file.is_file():
             raise ValueError(f"Invalid source registry entry: {config_file}")
@@ -88,6 +90,24 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
             raise ValueError(f"{config_file}: unsupported AutoDoc kind {kind!r}")
         rel = _relative_path(values["path"].strip(), config_file, "path")
         directory = _within_source(source_root, rel, config_file)
+        # Source roots are selectors for existing scanner entrypoints. They
+        # publish no pages themselves and may name absent optional targets,
+        # matching the legacy scan-root behavior.
+        if kind == "source_root":
+            if set(values) != {"kind", "path", "role"}:
+                raise ValueError(f"{config_file}: invalid source_root keys")
+            role = values["role"].strip()
+            if role not in ("library", "hidd", "shell", "apps"):
+                raise ValueError(f"{config_file}: invalid source_root role {role!r}")
+            key = (role, directory.resolve())
+            if key in root_selections:
+                raise ValueError(f"{config_file}: duplicate source_root {key}")
+            root_selections.add(key)
+            sources.append(SourceDeclaration(config_file, kind, directory,
+                                             None, None, root_role=role))
+            continue
+        if "role" in values:
+            raise ValueError(f"{config_file}: role requires source_root kind")
         if not directory.is_dir():
             raise ValueError(f"{config_file}: missing source directory: {directory}")
         scan = values.get("scan", "files" if "files" in values else "directory").strip()
