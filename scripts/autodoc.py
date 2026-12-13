@@ -1204,6 +1204,21 @@ class ModuleOutputRegistry:
         return alternate
 
 
+def configured_source_roots(role: str):
+    """Return ordered INI-selected roots for a legacy source scanner.
+
+    Source roots select existing traversal behavior, not an output kind.
+    All paths are validated by the shared source registry parser.
+    """
+    sources = load_source_registry(
+        Path(__file__).resolve().parent / "autodoc-sources.d", TOPDIR)
+    roots = [entry.directory for entry in sources
+             if entry.kind == "source_root" and entry.root_role == role]
+    if not roots:
+        raise ValueError("Missing configured AutoDoc source roots: " + role)
+    return roots
+
+
 def create_module_docs() -> None:
     """Generate module AutoDoc pages and the public function index.
 
@@ -1221,16 +1236,7 @@ def create_module_docs() -> None:
                                                                                           
     targetdir = Path("documentation") / "developers" / "autodocs"
     
-    # Define source directories using Path objects
-    srcdirs = [
-        TOPDIR / "rom",
-        TOPDIR / "rom" / "devs",
-        TOPDIR / "arch" / "all-hosted",
-        TOPDIR / "arch" / "all-pc",
-        TOPDIR / "arch" / "m68k-amiga",
-        TOPDIR / "workbench" / "libs",
-        TOPDIR / "workbench" / "libs" / "mesa"
-    ]
+    srcdirs = configured_source_roots("library")
     
     for sdir in srcdirs:
         create_lib_docs_dir(str(sdir), str(targetdir), module_titles, function_index, module_output_registry)
@@ -1328,12 +1334,8 @@ def create_module_docs() -> None:
         regina_docs.write(str(targetdir), module_titles)
         function_index.add_list(regina_docs.docfilename, regina_docs)
 
-    # add HIDD docs
-    srcdirs = [
-        TOPDIR / "rom" / "hidds",
-        TOPDIR / "workbench" / "hidds",
-        TOPDIR / "arch" / "all-unix" / "hidd",
-    ]
+    # Keep the original generic HIDD traversal and page ownership.
+    srcdirs = configured_source_roots("hidd")
     
     for sdir in srcdirs:
         create_hidd_docs_dir(str(sdir), str(targetdir), module_titles, module_output_registry)
@@ -1367,7 +1369,7 @@ def create_module_docs() -> None:
         Path(__file__).resolve().parent / "autodoc-sources.d", TOPDIR)
     tree_output_counts = {}
     for source_entry in source_registry:
-        if source_entry.kind == "shell":
+        if source_entry.kind in ("shell", "source_root"):
             continue
         source_dir = source_entry.directory
         if source_entry.from_tree:
@@ -1517,16 +1519,7 @@ def create_shell_docs() -> None:
     """
     logging.info("Creating shell documentation...")
     
-    srcdirs = [
-        TOPDIR / "workbench" / "c",
-        TOPDIR / "workbench" / "rexxc",
-        TOPDIR / "workbench" / "c" / "shellcommands",
-        TOPDIR / "workbench" / "c" / "Shell",
-        TOPDIR / "workbench" / "c" / "R",
-        TOPDIR / "workbench" / "c" / "Partition",
-        TOPDIR / "workbench" / "c" / "Decoration",
-        TOPDIR / "workbench" / "c" / "iprefs"
-    ]
+    srcdirs = configured_source_roots("shell")
     
     targetdir = Path("documentation") / "users" / "shell"  # relative to main build script
     shell_titles = ("Name", "Format", "Template", "Synopsis", "Location", "Function",
@@ -1567,12 +1560,7 @@ def create_apps_docs() -> None:
     """
     logging.info("Creating applications documentation...")
     
-    srcdirs = [
-        TOPDIR / "workbench" / "tools" / "commodities",
-        TOPDIR / "workbench" / "tools" / "WiMP",
-        TOPDIR / "workbench" / "tools" / "BoingIconBar",
-        TOPDIR / "workbench" / "tools"
-    ]
+    srcdirs = configured_source_roots("apps")
 
     targetdir = Path("documentation") / "users" / "applications"  # relative to main build script
     apps_titles = ("Name", "Format", "Template", "Synopsis", "Location", "Function",
