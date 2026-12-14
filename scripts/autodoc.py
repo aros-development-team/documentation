@@ -641,7 +641,10 @@ class LibAutoDoc(AutoDoc):
 
         else:
             # C function
-            match = CFUNC_REGX.search(self.docname)
+            # Legacy NAME descriptions may end with version notes like (V4).
+            # Such names are not C function declarations.
+            match = (None if legacy and " -- " in self.docname
+                     else CFUNC_REGX.search(self.docname))
             if match:
                 funcname = match.group(2)
                 self.docname = funcname + "()"
