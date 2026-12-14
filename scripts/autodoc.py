@@ -1244,20 +1244,7 @@ def create_module_docs() -> None:
     for sdir in srcdirs:
         create_lib_docs_dir(str(sdir), str(targetdir), module_titles, function_index, module_output_registry)
 
-    # ramdrive.device is under workbench/devs, outside the module search roots.
-    ramdrive_docs = LibDocList()
-    ramdrive_docs.read(str(TOPDIR / "workbench" / "devs" / "ramdrive"))
-    ramdrive_docs.write(str(targetdir), module_titles)
-    function_index.add_list("ramdrive", ramdrive_docs)
 
-    # Poseidon is nested under rom/usb and is outside the module scan roots.
-    poseidon_dir = TOPDIR / "rom" / "usb" / "poseidon"
-    poseidon_docs = LibDocList()
-    poseidon_docs.read(str(poseidon_dir))
-    if poseidon_docs.doclist:
-        poseidon_docs.docfilename = module_output_registry.claim(poseidon_docs.docfilename, poseidon_dir)
-        poseidon_docs.write(str(targetdir), module_titles)
-        function_index.add_list(poseidon_docs.docfilename, poseidon_docs)
 
     # Vulkan library vectors share a HIDD source directory.
     vulkan_path = TOPDIR / "workbench" / "hidds" / "vulkan"
@@ -1343,23 +1330,7 @@ def create_module_docs() -> None:
     for sdir in srcdirs:
         create_hidd_docs_dir(str(sdir), str(targetdir), module_titles, module_output_registry)
 
-    # ATA HIDD AutoDocs are in the root itself, not its subdirectories.
-    ata_dir = TOPDIR / "rom" / "devs" / "ata"
-    ata_docs = HiddDocList()
-    ata_docs.read(str(ata_dir), filenames=("ata_busclass.c", "ata_unitclass.c"))
-    if ata_docs.doclist:
-        ata_docs.docfilename = module_output_registry.claim(ata_docs.docfilename, ata_dir)
-        ata_docs.write(str(targetdir), module_titles)
 
-    # The base HIDD keeps the bus and storage classes one level below base.
-    # These existing AutoDocs are outside the generic HIDD directory scan.
-    for dirname in ("bus", "storage"):
-        hidd_path = TOPDIR / "rom" / "hidds" / "base" / dirname
-        hidd_docs = HiddDocList()
-        hidd_docs.read(str(hidd_path))
-        if hidd_docs.doclist:
-            hidd_docs.docfilename = module_output_registry.claim(hidd_docs.docfilename, hidd_path)
-            hidd_docs.write(str(targetdir), module_titles)
 
     # MUI attributes and methods have their own reference, not function entries.
     mui_source = TOPDIR / "workbench" / "libs" / "muimaster" / "classes"
@@ -1392,7 +1363,7 @@ def create_module_docs() -> None:
             docs.read(str(source_dir), name=source_entry.output,
                       filenames=source_entry.filenames)
         if not docs.doclist:
-            if source_entry.from_tree:
+            if source_entry.from_tree or source_entry.allow_empty:
                 continue
             raise ValueError("Registered source has no recognized AutoDocs: " +
                              str(source_entry.origin))

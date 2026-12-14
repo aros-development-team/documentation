@@ -10,7 +10,8 @@ from typing import Optional, Tuple
 
 _OUTPUT = re.compile(r"[a-z][a-z0-9_.-]*\Z")
 _ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols",
-                           "scan", "depth", "group", "output_prefix", "format", "role"))
+                           "scan", "depth", "group", "output_prefix", "format", "role",
+                           "allow_empty", "allow_missing"))
 _KINDS = frozenset(("library", "hidd", "shell", "source_root"))
 _SCANS = frozenset(("files", "directory", "tree"))
 
@@ -32,6 +33,7 @@ class SourceDeclaration:
     from_tree: bool = False
     parser_format: str = "standard"
     root_role: Optional[str] = None
+    allow_empty: bool = False
 
 
 def _relative_path(value, origin, field, allow_separator=True):
@@ -108,7 +110,27 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
             continue
         if "role" in values:
             raise ValueError(f"{config_file}: role requires source_root kind")
+        flags = {}
+        for option in ("allow_empty", "allow_missing"):
+            value = values.get(option, "false").strip()
+            if value not in ("true", "false"):
+                raise ValueError(f"{config_file}: invalid {option}: {value!r}")
+            flags[option] = (value == "true")
+        if kind not in ("library", "hidd") and any(
+                option in values for option in flags):
+            raise ValueError(f"{config_file}: optional source keys require library or hidd")
+        if flags["allow_missing"] and not flags["allow_empty"]:
+            raise ValueError(f"{config_file}: allow_missing requires allow_empty")
+        if flags["allow_empty"] and "expected_symbols" in values:
+            raise ValueError(f"{config_file}: allow_empty conflicts with expected_symbols")
+        # Validate the selected mode before an optional missing directory is
+        # skipped; otherwise an invalid files/tree selection could evade it.
+        if flags["allow_missing"] and ("files" in values or
+                values.get("scan", "directory").strip() != "directory"):
+            raise ValueError(f"{config_file}: allow_missing requires directory scan")
         if not directory.is_dir():
+            if flags["allow_missing"]:
+                continue
             raise ValueError(f"{config_file}: missing source directory: {directory}")
         scan = values.get("scan", "files" if "files" in values else "directory").strip()
         if scan not in _SCANS:
@@ -119,7 +141,11 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
         if parser_format == "legacy" and (kind != "library" or scan != "files"):
             raise ValueError(f"{config_file}: legacy requires library/files selection")
 
+        if flags["allow_missing"] and scan != "directory":
+            raise ValueError(f"{config_file}: allow_missing requires directory scan")
         if scan == "tree":
+            if "allow_empty" in values or "allow_missing" in values:
+                raise ValueError(f"{config_file}: tree cannot use optional source keys")
             if kind == "shell":
                 raise ValueError(f"{config_file}: shell tree scan is not supported")
             if set(values).intersection(("files", "output", "expected_symbols")):
@@ -189,6 +215,10 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
                 raise ValueError(f"{config_file}: invalid expected_symbols")
 
         for selected_dir, names, output, from_tree in selections:
+            # Preserve the old directory-scanner semantics for optional
+            # groups without weakening mandatory library/HIDD declarations.
+            if not names and flags["allow_empty"] and scan == "directory":
+                continue
             if kind != "shell":
                 if not _OUTPUT.fullmatch(output):
                     raise ValueError(f"{config_file}: invalid output name {output!r}")
@@ -213,5 +243,5 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
             filenames = names if scan in ("files", "tree") else None
             sources.append(SourceDeclaration(config_file, kind, selected_dir, filenames,
                                              output, expected_symbols, from_tree,
-                                             parser_format))
+                                             parser_format, allow_empty=flags["allow_empty"]))
     return tuple(sources)
