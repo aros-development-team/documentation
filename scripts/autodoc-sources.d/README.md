@@ -79,3 +79,20 @@ Per-file library/HIDD/Shell declarations remain separate from root selectors.
 The source-specific processing paths (for example stdc math variants,
 Regina's external Contrib source root and MUI classes) are not migrated by
 this scan-root change.
+
+## Optional legacy module selections
+
+For independently located library or HIDD sources previously published only
+when AutoDocs were present, `allow_empty = true` skips an empty source
+selection. `allow_missing = true` additionally skips a missing directory and
+requires `allow_empty = true`. These keys are limited to `library` and `hidd`;
+they are not supported for `source_root`, `shell`, or `tree` selections.
+The values are literal lowercase `true` or `false`; `allow_missing` is valid
+only for directory scans. `allow_empty` cannot accompany `expected_symbols`.
+A declared file that is missing from an existing directory remains a build
+error.
+
+Ordinary registry declarations remain strict. These switches preserve the
+original empty-source and optional-directory behaviors of ramdrive, Poseidon,
+ATA-HIDD and the two nested base-HIDD groups; they do not weaken source
+containment, duplicate-file detection, output collisions, or AutoDoc audits.
