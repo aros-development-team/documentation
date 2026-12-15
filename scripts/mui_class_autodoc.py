@@ -8,7 +8,7 @@ SOURCE_FILES = ("list.c", "listview.c", "panelgroup.c", "string.c", "window.c")
 SECTIONS = {"NAME", "SUPERCLASS", "DESCRIPTION", "SYNOPSIS", "FUNCTION",
             "INPUTS", "TAGS", "RESULT", "NOTES", "EXAMPLE", "BUGS",
             "SEE ALSO", "INTERNALS", "HISTORY", "METHODS", "ATTRIBUTES"}
-HEADER = re.compile(r"^/\*{6}\s*(?P<class_name>[A-Za-z][A-Za-z0-9_]*)\.mui/"
+HEADER = re.compile(r"^/\*{6}\s*(?P<class_name>[A-Za-z][A-Za-z0-9_]*)\.(?P<family>mui|mcc)/"
                     r"(?P<symbol>MUI[ACM]_[A-Za-z0-9_]+)\s+\*+\s*$", re.M)
 
 
@@ -32,7 +32,25 @@ def _candidate_source_files(source_dir):
             additional.append(path.name)
     return required + tuple(additional)
 
-def read_mui_docs(source_dir):
+def _mcc_source_files(source_root):
+    """Select only source-inline Zune MCC AutoDocs, not external .doc mirrors."""
+    root = Path(source_root)
+    if not root.is_dir() or root.is_symlink():
+        raise FileNotFoundError(root)
+    aros_root = root.parents[2].resolve()
+    if not root.resolve().is_relative_to(aros_root):
+        raise ValueError(f"MCC root escapes AROS source: {root}")
+    selected = []
+    for path in sorted(root.rglob("*.c")):
+        if path.is_symlink() or not path.resolve().is_relative_to(aros_root):
+            raise ValueError(f"MCC C source escapes AROS source: {path}")
+        text = path.read_text(encoding="latin-1")
+        if ".mcc/" in text and any(m["family"] == "mcc" for m in HEADER.finditer(text)):
+            selected.append(path)
+    return tuple(selected)
+
+
+def read_mui_docs(source_dir, mcc_root=None):
     """Extract MUI class AutoDocs from the selected C source files.
 
     Read five mandatory Latin-1 source files. Return ``(class, symbol,
@@ -41,12 +59,15 @@ def read_mui_docs(source_dir):
     Missing source files raise ``FileNotFoundError``.
     """
     result = []
-    for filename in _candidate_source_files(source_dir):
-        path = Path(source_dir) / filename
+    mui_sources = tuple(Path(source_dir) / n for n in _candidate_source_files(source_dir))
+    mcc_sources = _mcc_source_files(mcc_root) if mcc_root is not None else ()
+    for path in mui_sources + mcc_sources:
         if not path.is_file():
             raise FileNotFoundError(path)
         source = path.read_text(encoding="latin-1")
         for match in HEADER.finditer(source):
+            if match["family"] != ("mcc" if path in mcc_sources else "mui"):
+                continue
             end = source.find("*/", match.end())
             if end < 0:
                 raise ValueError(f"Unterminated MUI AutoDoc: {path}: {match['symbol']}")
@@ -67,19 +88,26 @@ def read_mui_docs(source_dir):
             declared = sections.get("NAME", "").strip().splitlines()[0].split(" --", 1)[0].split(" (", 1)[0].strip()
             if declared != match["symbol"]:
                 raise ValueError(f"MUI AutoDoc symbol mismatch: {path}: {match['symbol']} vs {declared}")
-            result.append((match["class_name"], match["symbol"], sections))
-    symbols = [symbol for _, symbol, _ in result]
-    if len(symbols) != len(set(symbols)):
-        raise ValueError("Duplicate MUI AutoDoc symbol")
+            class_name = match["class_name"]
+            if match["family"] == "mcc":
+                class_name += ".mcc"
+            result.append((class_name, match["symbol"], sections))
+    # The same API symbol may legitimately be documented by different classes.
+    seen = set()
+    for class_name, symbol, _ in result:
+        key = (class_name.casefold(), symbol.casefold())
+        if key in seen:
+            raise ValueError(f"Duplicate class AutoDoc symbol: {class_name}/{symbol}")
+        seen.add(key)
     return result
 
-def write_mui_docs(source_dir, target_dir):
+def write_mui_docs(source_dir, target_dir, mcc_root=None):
     """Generate per-class ReST pages and an index for MUI AutoDocs.
 
     Skip NAME, INTERNALS, and HISTORY sections in output, render SYNOPSIS
     as literal text, and write UTF-8 files. Return the entry and class counts.
     """
-    docs = read_mui_docs(source_dir)
+    docs = read_mui_docs(source_dir, mcc_root)
     target = Path(target_dir)
     target.mkdir(parents=True, exist_ok=True)
     classes = defaultdict(list)
@@ -88,7 +116,8 @@ def write_mui_docs(source_dir, target_dir):
     index = ["MUI Class Reference", "===================", "",
              ".. Generated from AROS source. Do not edit.", ""]
     for class_name in sorted(classes):
-        title = f"{class_name}.mui"
+        title = class_name if class_name.endswith(".mcc") else f"{class_name}.mui"
+        slug = class_name.lower().replace(".mcc", "-mcc")
         lines = [title, "=" * len(title), "",
                  ".. Generated from AROS source. Do not edit.", ""]
         for symbol, sections in sorted(classes[class_name]):
@@ -102,8 +131,8 @@ def write_mui_docs(source_dir, target_dir):
                 else:
                     lines.extend(["| " + x for x in body.splitlines()])
                 lines.append("")
-        filename = class_name.lower() + ".en.rst"
+        filename = slug + ".en.rst"
         (target / filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        index.append(f"* `{title} <{class_name.lower()}>`_ ({len(classes[class_name])} entries)")
+        index.append(f"* `{title} <{slug}>`_ ({len(classes[class_name])} entries)")
     (target / "index.en.rst").write_text("\n".join(index) + "\n", encoding="utf-8")
     return len(docs), len(classes)

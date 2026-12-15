@@ -1336,7 +1336,8 @@ def create_module_docs() -> None:
     mui_source = TOPDIR / "workbench" / "libs" / "muimaster" / "classes"
     mui_target = Path("documentation") / "developers" / "autodocs" / "mui-classes"
     if mui_source.exists():
-        write_mui_docs(mui_source, mui_target)
+        write_mui_docs(mui_source, mui_target,
+                       TOPDIR / "workbench" / "classes" / "zune")
 
     # Independently declared source groups: no per-path builder edits.
     source_registry = load_source_registry(
