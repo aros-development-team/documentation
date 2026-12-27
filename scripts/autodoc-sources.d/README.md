@@ -65,8 +65,13 @@ path = workbench/libs
 
 `role` is `library`, `hidd`, `shell`, or `apps`. The shared registry loader
 validates path containment and rejects duplicate `(role, path)` selections.
-Only `kind`, `role`, and `path` are valid for these declarations; `scan`,
-`files`, `output`, and symbol expectations are not supported.
+Normally only `kind`, `role`, and `path` are valid. Application roots may
+add both `files` (exact comma-separated C basenames) and `names` (exact,
+case-sensitive comma-separated AutoDoc NAME tokens). Each selected name
+must occur exactly once in the selected files. Other AutoDocs in those
+files are not published as applications. Missing files, missing names and
+duplicate application output names fail generation. `scan`, `output` and
+`expected_symbols` are not supported for source roots.
 
 Root declarations are applied in their INI filename order within each role.
 The migration uses `00-source-root-ROLE-NN.ini` names to retain the original

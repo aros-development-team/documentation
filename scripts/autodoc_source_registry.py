@@ -11,7 +11,7 @@ from typing import Optional, Tuple
 _OUTPUT = re.compile(r"[a-z][a-z0-9_.-]*\Z")
 _ALLOWED_KEYS = frozenset(("kind", "path", "files", "output", "expected_symbols",
                            "scan", "depth", "group", "output_prefix", "format", "role",
-                           "allow_empty", "allow_missing"))
+                           "allow_empty", "allow_missing", "names"))
 _KINDS = frozenset(("library", "hidd", "shell", "source_root"))
 _SCANS = frozenset(("files", "directory", "tree"))
 
@@ -34,6 +34,7 @@ class SourceDeclaration:
     parser_format: str = "standard"
     root_role: Optional[str] = None
     allow_empty: bool = False
+    names: Optional[Tuple[str, ...]] = None
 
 
 def _relative_path(value, origin, field, allow_separator=True):
@@ -96,18 +97,37 @@ def load_source_registry(registry_dir: Path, source_root: Path) -> Tuple[SourceD
         # publish no pages themselves and may name absent optional targets,
         # matching the legacy scan-root behavior.
         if kind == "source_root":
-            if set(values) != {"kind", "path", "role"}:
+            if not {"kind", "path", "role"}.issubset(values):
                 raise ValueError(f"{config_file}: invalid source_root keys")
             role = values["role"].strip()
             if role not in ("library", "hidd", "shell", "apps"):
                 raise ValueError(f"{config_file}: invalid source_root role {role!r}")
+            extra = set(values) - {"kind", "path", "role"}
+            filenames = names = None
+            if extra:
+                if role != "apps" or extra != {"files", "names"}:
+                    raise ValueError(f"{config_file}: invalid source_root selection")
+                filenames = tuple(value.strip() for value in values["files"].split(","))
+                names = tuple(value.strip() for value in values["names"].split(","))
+                if len(set(filenames)) != len(filenames) or len(set(names)) != len(names):
+                    raise ValueError(f"{config_file}: duplicate application selection")
+                for name in names:
+                    if not _OUTPUT.fullmatch(name.lower()) or name.lower() == "index":
+                        raise ValueError(f"{config_file}: invalid application name {name!r}")
+                for filename in filenames:
+                    _relative_path(filename, config_file, "files", allow_separator=False)
+                    path = _within_source(source_root, rel / filename, config_file)
+                    if not filename.endswith(".c") or not path.is_file():
+                        raise ValueError(f"{config_file}: invalid application source {path}")
             key = (role, directory.resolve())
             if key in root_selections:
                 raise ValueError(f"{config_file}: duplicate source_root {key}")
             root_selections.add(key)
             sources.append(SourceDeclaration(config_file, kind, directory,
-                                             None, None, root_role=role))
+                                             filenames, None, root_role=role, names=names))
             continue
+        if "names" in values:
+            raise ValueError(f"{config_file}: names requires an application source_root")
         if "role" in values:
             raise ValueError(f"{config_file}: role requires source_root kind")
         flags = {}
