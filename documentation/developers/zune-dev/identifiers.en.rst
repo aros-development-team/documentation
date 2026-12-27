@@ -71,12 +71,23 @@ Overview
 Base                      Name                       Class
 ========================  =========================  ========================
 (MUIB_AROS | 0x00000000)  MUIB_Clock                 Clock.mcc
+(MUIB_AROS | 0x00000000)  MUIB_Graph                 Graph.mcc
 (MUIB_AROS | 0x00000100)  MUIB_Calendar              Calendar.mcc
 (MUIB_AROS | 0x00000200)  MUIB_PrefsWindow           PrefsWindow.mcc
+(MUIB_AROS | 0x00000200)  MUIB_LoginWindow           LoginWindow.mcc
 (MUIB_AROS | 0x00000300)  MUIB_IconImage             IconImage.mcc
 (MUIB_AROS | 0x00000400)  MUIB_AboutWindow           AboutWindow.mcc
 (MUIB_AROS | 0x00000500)  MUIB_PrefsEditor           PrefsEditor.mcc
 (MUIB_AROS | 0x00000600)  MUIB_SystemPrefsWindow     SystemPrefsWindow.mcc
+(MUIB_AROS | 0x00000700)  MUIB_Flexgroup             Flexgroup.mcc
+(MUIB_AROS | 0x00000B00)  MUIB_QRCode                QRCode.mcc
+(MUIB_AROS | 0x00000C00)  MUIB_Linktext              Linktext.mcc
+(MUIB_AROS | 0x00000F00)  MUIB_Waveform              Waveform.mcc
+(MUIB_AROS | 0x00001000)  MUIB_Ruler                 Ruler.mcc
+(MUIB_AROS | 0x00001100)  MUIB_Curve                 Curve.mcc
+(MUIB_AROS | 0x00001200)  MUIB_Timecode              Timecode.mcc
+(MUIB_AROS | 0x00001300)  MUIB_PatternGrid           PatternGrid.mcc
+(MUIB_AROS | 0x00001400)  MUIB_Status                Status.mcc
 ========================  =========================  ========================
 
 
@@ -103,6 +114,42 @@ Identifier                 Name                             I  S  G  P  Type
 (MUIB_Clock | 0x00000004)  MUIA_Clock_Ticked                            BOOL
 (MUIB_Clock | 0x00000005)  MUIA_Clock_Frozen                X  X  X     BOOL
 (MUIB_Clock | 0x00000006)  MUIA_Clock_EditHand              X  X  X     WORD
+(MUIB_Clock | 0x00000007)  MUIA_Clock_Digital               X  X  X     BOOL
+(MUIB_Clock | 0x00000008)  MUIA_Clock_24Hour                X  X  X     BOOL
+(MUIB_Clock | 0x00000009)  MUIA_Clock_ShowSeconds           X  X  X     BOOL
+(MUIB_Clock | 0x0000000a)  MUIA_Clock_ShowDate              X  X  X     BOOL
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: Graph.mcc
+----------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_Graph | 0x00000001)              MUIM_Graph_GetSourceHandle
+(MUIB_Graph | 0x00000002)              MUIM_Graph_SetSourceAttrib
+(MUIB_Graph | 0x0000000F)              MUIM_Graph_Reset
+(MUIB_Graph | 0x000000FF)              MUIM_Graph_Timer
+=====================================  ====================================  =
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_Graph | 0x00000001)  MUIA_Graph_InfoText                          CONST_STRPTR
+(MUIB_Graph | 0x00000002)  MUIA_Graph_EntryCount                        IPTR
+(MUIB_Graph | 0x00000003)  MUIA_Graph_Aggregate                         BOOL
+(MUIB_Graph | 0x00000010)  MUIA_Graph_PeriodCeiling                     IPTR
+(MUIB_Graph | 0x00000011)  MUIA_Graph_PeriodStep                        IPTR
+(MUIB_Graph | 0x00000012)  MUIA_Graph_PeriodInterval                    IPTR
+(MUIB_Graph | 0x00000020)  MUIA_Graph_ValueCeiling                      IPTR
+(MUIB_Graph | 0x00000021)  MUIA_Graph_ValueStep                         IPTR
+(MUIB_Graph | 0x000000FE)  MUIA_Graph_ManualRefresh                     BOOL
+(MUIB_Graph | 0x000000FF)  MUIA_Graph_PeriodicTick                      BOOL
 =========================  ===============================  =  =  =  =  ====================
 
 
@@ -152,6 +199,40 @@ Identifier                       Name                              I  S  G  P  T
 ===============================  ================================  =  =  =  =  ====================
 
 
+Class: LoginWindow
+------------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_LoginWindow | 0x00000000)        MUIM_LoginWindow_OK
+(MUIB_LoginWindow | 0x00000001)        MUIM_LoginWindow_Cancel
+=====================================  ====================================  =
+
+===============================  ====================================  =  =  =  =  ====================
+Attributes
+-------------------------------------------------------------------------------------------------------
+Identifier                 Name                                        I  S  G  P  Type
+===============================  ====================================  =  =  =  =  ====================
+(MUIB_LoginWindow | 0x00000005)  MUIA_LoginWindow_Title
+(MUIB_LoginWindow | 0x00000006)  MUIA_LoginWindow_LoginLogo
+(MUIB_LoginWindow | 0x00000007)  MUIA_LoginWindow_LogoFrame
+(MUIB_LoginWindow | 0x00000008)  MUIA_LoginWindow_DetailsFrame
+(MUIB_LoginWindow | 0x00000009)  MUIA_LoginWindow_UserName
+(MUIB_LoginWindow | 0x0000000a)  MUIA_LoginWindow_UserName_Status
+(MUIB_LoginWindow | 0x0000000b)  MUIA_LoginWindow_UserPass
+(MUIB_LoginWindow | 0x0000000c)  MUIA_LoginWindow_UserPass_Disabled
+(MUIB_LoginWindow | 0x0000000d)  MUIA_LoginWindow_Method
+(MUIB_LoginWindow | 0x0000000e)  MUIA_LoginWindow_Method_Status
+(MUIB_LoginWindow | 0x0000000f)  MUIA_LoginWindow_LocalLogin_Disabled
+(MUIB_LoginWindow | 0x00000010)  MUIA_LoginWindow_Cancel_Disabled
+(MUIB_LoginWindow | 0x00000011)  MUIA_LoginWindow_Prompt               X
+(MUIB_LoginWindow | 0x00000012)  MUIA_LoginWindow_SystemMode           X
+===============================  ====================================  =  =  =  =  ====================
+
+
 Class: IconImage.mcc
 --------------------
 
@@ -181,20 +262,276 @@ Identifier                       Name                             I  S  G  P  Ty
 (MUIB_AboutWindow | 0x00000005)  MUIA_AboutWindow_Copyright       X           CONST_STRPTR
 (MUIB_AboutWindow | 0x00000006)  MUIA_AboutWindow_Description     X           CONST_STRPTR
 (MUIB_AboutWindow | 0x00000007)  MUIA_AboutWindow_Authors         X           struct TagItem *
-(MUIB_AboutWindow | 0x00000008   MUIA_AboutWindow_Sponsors        X           struct TagItem *
+(MUIB_AboutWindow | 0x00000008)  MUIA_AboutWindow_Sponsors        X           struct TagItem *
 ===============================  ===============================  =  =  =  =  ====================
 
 
 Class: PrefsEditor.mcc
 ----------------------
 
-FIXME
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_PrefsEditor | 0x00000000)        MUIM_PrefsEditor_Test      
+(MUIB_PrefsEditor | 0x00000001)        MUIM_PrefsEditor_Revert    
+(MUIB_PrefsEditor | 0x00000002)        MUIM_PrefsEditor_Save      
+(MUIB_PrefsEditor | 0x00000003)        MUIM_PrefsEditor_Use       
+(MUIB_PrefsEditor | 0x00000004)        MUIM_PrefsEditor_Cancel    
+(MUIB_PrefsEditor | 0x00000005)        MUIM_PrefsEditor_Import    
+(MUIB_PrefsEditor | 0x00000006)        MUIM_PrefsEditor_Export    
+(MUIB_PrefsEditor | 0x00000007)        MUIM_PrefsEditor_ImportFH    
+(MUIB_PrefsEditor | 0x00000008)        MUIM_PrefsEditor_ExportFH    
+(MUIB_PrefsEditor | 0x00000009)        MUIM_PrefsEditor_SetDefaults 
+=====================================  ====================================  =
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_PrefsEditor | 0x00)  MUIA_PrefsEditor_Name            X     X     CONST_STRPTR
+(MUIB_PrefsEditor | 0x01)  MUIA_PrefsEditor_Changed            X  X     BOOL
+(MUIB_PrefsEditor | 0x02)  MUIA_PrefsEditor_Testing            X  X     BOOL
+(MUIB_PrefsEditor | 0x03)  MUIA_PrefsEditor_Path            X     X     CONST_STRPTR
+(MUIB_PrefsEditor | 0x04)  MUIA_PrefsEditor_CanSave         X     X     BOOL
+(MUIB_PrefsEditor | 0x05)  MUIA_PrefsEditor_CanTest         X     X     BOOL
+(MUIB_PrefsEditor | 0x06)  MUIA_PrefsEditor_IconTool        X     X     CONST_STRPTR
+(MUIB_PrefsEditor | 0x07)  MUIA_PrefsEditor_CanUse          X     X     BOOL
+=========================  ===============================  =  =  =  =  ====================
 
 
-Class: SystemPrefsWindow.mcc
-----------------------------
+Class: Flexgroup.mcc
+--------------------
 
-FIXME
+===============================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------------
+Identifier                       Name                             I  S  G  P  Type
+===============================  ===============================  =  =  =  =  ====================
+(MUIB_Flexgroup | 0x00000000)    MUIA_Flexgroup_Direction         X  X  X     LONG
+(MUIB_Flexgroup | 0x00000001)    MUIA_Flexgroup_Justify           X  X  X     LONG
+(MUIB_Flexgroup | 0x00000002)    MUIA_Flexgroup_Align             X  X  X     LONG
+(MUIB_Flexgroup | 0x00000003)    MUIA_Flexgroup_Gap               X  X  X     LONG
+(MUIB_Flexgroup | 0x00000004)    MUIA_Flexgroup_Wrap              X  X  X     BOOL
+===============================  ===============================  =  =  =  =  ====================
+
+
+Class: QRCode.mcc
+-----------------
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_QRCode | 0x01)       MUIA_QRCode_Text                 X  X        CONST_STRPTR
+(MUIB_QRCode | 0x02)       MUIA_QRCode_Data                 X  X        const struct MUI_QRCodePayload *
+(MUIB_QRCode | 0x03)       MUIA_QRCode_ECC                  X  X  X     ULONG
+(MUIB_QRCode | 0x04)       MUIA_QRCode_Status                     X     ULONG
+(MUIB_QRCode | 0x05)       MUIA_QRCode_ForegroundPenSpec    X  X  X     const struct MUI_PenSpec *
+(MUIB_QRCode | 0x06)       MUIA_QRCode_BackgroundPenSpec    X  X  X     const struct MUI_PenSpec *
+(MUIB_QRCode | 0x07)       MUIA_QRCode_Transparent          X  X  X     BOOL
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: Linktext
+---------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_Linktext | 0x10)                 MUIM_Linktext_SetContent
+(MUIB_Linktext | 0x11)                 MUIM_Linktext_LinkBox
+(MUIB_Linktext | 0x11)                 MUIM_Linktext_LinkBox
+=====================================  ====================================  =
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_Linktext | 0x01)     MUIA_Linktext_ActionHook         X  X  X     struct Hook *
+(MUIB_Linktext | 0x02)     MUIA_Linktext_Lines              X     X     ULONG
+(MUIB_Linktext | 0x03)     MUIA_Linktext_FixHeight          X           BOOL
+(MUIB_Linktext | 0x04)     MUIA_Linktext_Scroller           X           Object *
+(MUIB_Linktext | 0x05)     MUIA_Linktext_First                 X  X     ULONG
+(MUIB_Linktext | 0x06)     MUIA_Linktext_LineCount                X     ULONG
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: Waveform.mcc
+-------------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_Waveform | 0x03)                 MUIM_Waveform_SetSamples 
+(MUIB_Waveform | 0x04)                 MUIM_Waveform_SetEnvelope 
+=====================================  ====================================  =
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_Waveform | 0x01)     MUIA_Waveform_Position           X  X  X     ULONG
+(MUIB_Waveform | 0x02)     MUIA_Waveform_Selected              X  X     ULONG
+(MUIB_Waveform | 0x05)     MUIA_Waveform_Origin             X  X  X     ULONG
+(MUIB_Waveform | 0x06)     MUIA_Waveform_Scale              X  X  X     ULONG
+(MUIB_Waveform | 0x07)     MUIA_Waveform_SelStart           X  X  X     ULONG
+(MUIB_Waveform | 0x08)     MUIA_Waveform_SelEnd             X  X  X     ULONG
+(MUIB_Waveform | 0x09)     MUIA_Waveform_RangeSelect        X  X  X     BOOL
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: Ruler.mcc
+----------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_Ruler | 0x03)                    MUIM_Ruler_SetView      
+(MUIB_Ruler | 0x04)                    MUIM_Ruler_GetView      
+(MUIB_Ruler | 0x05)                    MUIM_Ruler_SetMarkers  
+(MUIB_Ruler | 0x06)                    MUIM_Ruler_PixelToValue 
+(MUIB_Ruler | 0x07)                    MUIM_Ruler_ValueToPixel 
+(MUIB_Ruler | 0x08)                    MUIM_Ruler_GetPosition  
+=====================================  ====================================  =
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_Ruler | 0x01)        MUIA_Ruler_Horiz                 X     X     BOOL
+(MUIB_Ruler | 0x02)        MUIA_Ruler_Changed                     X     ULONG
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: Curve.mcc
+----------------
+
+===============================  ====================================  =
+Methods
+------------------------------------------------------------------------
+Identifier                       Name                                  P
+===============================  ====================================  =
+(MUIB_Curve | 0x20)              MUIM_Curve_SetPoints
+(MUIB_Curve | 0x21)              MUIM_Curve_InsertPoint
+(MUIB_Curve | 0x22)              MUIM_Curve_RemovePoint
+(MUIB_Curve | 0x23)              MUIM_Curve_MovePoint
+(MUIB_Curve | 0x24)              MUIM_Curve_GetPoint
+(MUIB_Curve | 0x25)              MUIM_Curve_Evaluate
+(MUIB_Curve | 0x26)              MUIM_Curve_GetCursor
+===============================  ====================================  =
+
+===============================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------------
+Identifier                       Name                             I  S  G  P  Type
+===============================  ===============================  =  =  =  =  ====================
+(MUIB_Curve | 0x01)              MUIA_Curve_MinX                  X  X  X     LONG
+(MUIB_Curve | 0x02)              MUIA_Curve_MaxX                  X  X  X     LONG
+(MUIB_Curve | 0x03)              MUIA_Curve_MinY                  X  X  X     LONG
+(MUIB_Curve | 0x04)              MUIA_Curve_MaxY                  X  X  X     LONG
+(MUIB_Curve | 0x05)              MUIA_Curve_Interpolation         X  X  X     ULONG
+(MUIB_Curve | 0x06)              MUIA_Curve_SnapX                 X  X  X     ULONG
+(MUIB_Curve | 0x07)              MUIA_Curve_Revision                    X     ULONG
+(MUIB_Curve | 0x08)              MUIA_Curve_Selected                    X     ULONG
+(MUIB_Curve | 0x09)              MUIA_Curve_Count                       X     ULONG
+===============================  ===============================  =  =  =  =  ====================
+
+
+Class: Timecode.mcc
+-------------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_Timecode | 0x10)                 MUIM_Timecode_SetState
+(MUIB_Timecode | 0x11)                 MUIM_Timecode_GetState
+(MUIB_Timecode | 0x12)                 MUIM_Timecode_SetValue
+(MUIB_Timecode | 0x13)                 MUIM_Timecode_GetValue
+(MUIB_Timecode | 0x14)                 MUIM_Timecode_Commit
+(MUIB_Timecode | 0x15)                 MUIM_Timecode_Cancel
+=====================================  ====================================  =
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_Timecode | 0x01)     MUIA_Timecode_Unit               X     X     ULONG
+(MUIB_Timecode | 0x02)     MUIA_Timecode_Format             X     X     ULONG
+(MUIB_Timecode | 0x03)     MUIA_Timecode_InitialState       X           const struct TimecodeState *
+(MUIB_Timecode | 0x04)     MUIA_Timecode_ChangeSerial                X  ULONG
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: PatternGrid
+------------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_PatternGrid | 0x20)              MUIM_PatternGrid_SetModel
+(MUIB_PatternGrid | 0x21)              MUIM_PatternGrid_SetCursor
+(MUIB_PatternGrid | 0x22)              MUIM_PatternGrid_SetView
+(MUIB_PatternGrid | 0x23)              MUIM_PatternGrid_SetSelection
+(MUIB_PatternGrid | 0x24)              MUIM_PatternGrid_GetSelection
+(MUIB_PatternGrid | 0x25)              MUIM_PatternGrid_EnsureVisible
+(MUIB_PatternGrid | 0x26)              MUIM_PatternGrid_RedrawCell
+(MUIB_PatternGrid | 0x27)              MUIM_PatternGrid_RedrawRange
+(MUIB_PatternGrid | 0x28)              MUIM_PatternGrid_Copy
+(MUIB_PatternGrid | 0x29)              MUIM_PatternGrid_Paste
+=====================================  ====================================  =
+
+
+=========================  ===============================  =  =  =  =  ====================
+Attributes
+--------------------------------------------------------------------------------------------
+Identifier                 Name                             I  S  G  P  Type
+=========================  ===============================  =  =  =  =  ====================
+(MUIB_PatternGrid | 0x01)  MUIA_PatternGrid_Rows                  X     ULONG
+(MUIB_PatternGrid | 0x02)  MUIA_PatternGrid_Columns               X     ULONG
+(MUIB_PatternGrid | 0x03)  MUIA_PatternGrid_CursorRow             X     ULONG
+(MUIB_PatternGrid | 0x04)  MUIA_PatternGrid_CursorColumn          X     ULONG
+(MUIB_PatternGrid | 0x05)  MUIA_PatternGrid_CursorField           X     ULONG
+(MUIB_PatternGrid | 0x06)  MUIA_PatternGrid_FirstRow              X     ULONG
+(MUIB_PatternGrid | 0x07)  MUIA_PatternGrid_FirstColumn           X     ULONG
+(MUIB_PatternGrid | 0x08)  MUIA_PatternGrid_VisibleRows           X     ULONG
+(MUIB_PatternGrid | 0x09)  MUIA_PatternGrid_VisibleColumns        X     ULONG
+(MUIB_PatternGrid | 0x0a)  MUIA_PatternGrid_MarkerRow       X  X  X     ULONG
+(MUIB_PatternGrid | 0x0b)  MUIA_PatternGrid_ReadOnly        X  X  X     BOOL
+(MUIB_PatternGrid | 0x0c)  MUIA_PatternGrid_Quiet           X  X  X     BOOL
+(MUIB_PatternGrid | 0x0d)  MUIA_PatternGrid_Changed               X     ULONG
+(MUIB_PatternGrid | 0x0e)  MUIA_PatternGrid_FirstField            X     ULONG
+=========================  ===============================  =  =  =  =  ====================
+
+
+Class: Status.mcc
+-----------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_Status | 0x01)                   MUIM_Status_SetMessage 
+=====================================  ====================================  =
+
 
 
 Zune core classes
