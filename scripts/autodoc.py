@@ -1535,15 +1535,33 @@ def create_apps_docs() -> None:
     """
     logging.info("Creating applications documentation...")
     
-    srcdirs = configured_source_roots("apps")
+    sources = [entry for entry in load_source_registry(
+        Path(__file__).resolve().parent / "autodoc-sources.d", TOPDIR)
+        if entry.kind == "source_root" and entry.root_role == "apps"]
+    if not sources:
+        raise ValueError("Missing configured AutoDoc source roots: apps")
 
     targetdir = Path("documentation") / "users" / "applications"  # relative to main build script
     apps_titles = ("Name", "Format", "Template", "Synopsis", "Location", "Function",
                    "Inputs", "Tags", "Result", "Example", "Notes", "Bugs", "See also")
                                                                                         
     appsdocs = AppsDocList()
-    for sdir in srcdirs:
-        appsdocs.read(str(sdir))
+    for entry in sources:
+        if entry.names is None:
+            appsdocs.read(str(entry.directory))
+            continue
+        selected = AppsDocList()
+        selected.read(str(entry.directory), filenames=entry.filenames, names=entry.names)
+        if Counter(doc.docname for doc in selected.doclist) != Counter(entry.names):
+            raise ValueError("Application AutoDoc selection mismatch: " + str(entry.origin))
+        appsdocs.doclist.extend(selected.doclist)
+    if len({doc.docfilename for doc in appsdocs.doclist}) != len(appsdocs.doclist):
+        raise ValueError("Duplicate application AutoDoc output")
+    appsdocs.doclist.sort()
+    for index, doc in enumerate(appsdocs.doclist):
+        doc.prevdocfilename = appsdocs.doclist[index - 1].docfilename if index else ""
+        doc.nextdocfilename = (appsdocs.doclist[index + 1].docfilename
+                               if index + 1 < len(appsdocs.doclist) else "")
     appsdocs.write(str(targetdir), apps_titles)
     DOC_AUDIT.verify()
     logging.info("Applications documentation creation completed")
