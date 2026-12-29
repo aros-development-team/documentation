@@ -88,6 +88,7 @@ Base                      Name                       Class
 (MUIB_AROS | 0x00001200)  MUIB_Timecode              Timecode.mcc
 (MUIB_AROS | 0x00001300)  MUIB_PatternGrid           PatternGrid.mcc
 (MUIB_AROS | 0x00001400)  MUIB_Status                Status.mcc
+(MUIB_AROS | 0x00001500)  MUIB_ListAR                ListAR.mcc
 ========================  =========================  ========================
 
 
@@ -530,6 +531,20 @@ Methods
 Identifier                             Name                                  P
 =====================================  ====================================  =
 (MUIB_Status | 0x01)                   MUIM_Status_SetMessage 
+=====================================  ====================================  =
+
+
+
+Class: ListAR.mcc
+-----------------
+
+=====================================  ====================================  =
+Methods
+------------------------------------------------------------------------------
+Identifier                             Name                                  P
+=====================================  ====================================  =
+(MUIB_ListAR | 0x00)                   MUIM_ListAR_RegisterImage
+(MUIB_ListAR | 0x01)                   MUIM_ListAR_GetImage
 =====================================  ====================================  =
 
 
