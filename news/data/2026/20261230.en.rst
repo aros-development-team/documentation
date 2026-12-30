@@ -1,0 +1,250 @@
+===================================
+October - December 2026 Highlights
+===================================
+
+:Author:   Nick Andrews
+:Date:     2026-12-30
+
+The last two months of the year brought close to 1300 commits from 29
+contributors. The main themes were SMP on every port, a modern GPU stack with
+Vulkan and hardware video decoding, a much more capable 68k emulation layer,
+and a deep overhaul of the network stack. Here are the major areas of work and
+the developers behind them.
+
+Nick Andrews
+
+- SMP: put the scheduler back on the original exec task model on every port,
+  with a common kernel SMP API shared by x86_64, ARM, AArch64 and RISC-V. The
+  riscv64 OpenSBI target gained SMP support, interrupt handler lists and soft
+  interrupts became SMP safe, and interrupts can now be given a CPU affinity
+  (IOAPIC and MSI on PC, GIC-400 on ARM, PLIC on RISC-V), which ahci, nvme and
+  pcixhci use to place their vectors on the least busy CPU. pthread gained the
+  CPU affinity API, and a long list of SMP races was closed in exec,
+  intuition, graphics, layers, lddemon, oop.library and timer.device.
+- NVIDIA graphics: nouveau.hidd became nvgfx.hidd, with 3D split into
+  on-demand nouveau and NVK driver modules alongside zink and lavapipe.
+  Hardware video decoding (NVDEC) arrived behind a new gfx.hidd decode
+  interface, covering MPEG-2, VC-1, H.264, HEVC, VP8, VP9 and AV1 including
+  10 and 12-bit and interlaced streams. The driver also gained Blackwell
+  decode support, resizable BAR handling, GPU sensors and many SMP fixes.
+- Added vulkan.library, a Vulkan loader with dispatch and window system
+  integration that picks its driver from the display a surface is on, and a
+  compute.hidd subsystem that registers GPUs as compute devices. Mesa was
+  updated to 26.3.0, with Vulkan and GL test programs added.
+- Themes: a new versioned theme layout with sized image sets, a THEMEIMAGES:
+  assign, an Appearance prefs editor with theme, style and size selection and
+  a live preview, redrawn Darkness imagery, and BOOPSI image classes that show
+  the default disk and drawer icons.
+- Hardware tree: HIDD objects now declare relations and device paths, PCI
+  devices are HIDD objects, and storage, display, USB, ACPI and device-tree
+  drivers report their parents, which SysExplorer displays. A telemetry.hidd
+  with thermal zone and fan classes is used by the ACPI and GPU drivers.
+- AROSTCP: split into a core with loadable protocol and feature modules,
+  per-socket-buffer and mbuf pool locking, library bases shared between the
+  tasks of a program, RFC 6724 IPv6 source address selection, and working
+  sshd sessions with commands and an interactive shell.
+- USB: a sweep through Poseidon and its classes (hub and SuperSpeed hub
+  suspend/resume, mass storage UAS handling, HID key-up and report quirks,
+  USB audio, serial, RNDIS, CDC and LAN78xx fixes), class binding priorities,
+  and pcixhci isochronous streaming, 64-bit address and SMP fixes.
+- Self-hosting: mmake, flexcat, collect-aros and other build tools now build
+  and run on AROS itself, backed by a large set of posixc fixes (per-program
+  descriptor numbers, vfork/exec, wait, select and stat behaviour) and Rust
+  support for building a compiler that runs on AROS.
+- C runtime: locale_t with per-thread locales and shared charset tables,
+  per-thread errno, F_DUPFD_CLOEXEC, clock_getres, std::filesystem support for
+  AROS volume names, and CMake, Meson and pkg-config integration fixes.
+- m68kjit gained x86_64 and riscv64 code generators, and a broad pass over the
+  m68k ROM modules shared common code to shrink the ROM.
+- Filesystems and storage: file notification in afs and fat, an afs cache fix
+  for lost or misplaced entries on rename and create, fat cache flush at
+  shutdown, NVMe flush and shutdown notification, and table editing moved from
+  partition.library into a disk-based partitionedit.library.
+- Also: a Sha256Sum command, a rewritten printer.device (shared units, error
+  reporting, pen-based graphic dumps), ARDA debug agent control, memory
+  inspection and debugging commands with multiple clients, the EMU10kx AHI
+  driver on x86_64, Graph.mcc settings, MorphOS-compatible 64-bit DOS
+  structures, and updates to zstd 1.6.0, freetype 2.15.0, libpng, expat, xz,
+  libwebp, libjxl, libheif, boost and ACPICA.
+
+
+Michele Dipace
+
+- m68kemu.library: more than 150 changes extending and correcting the 68k
+  emulation layer so that more real applications run. Exec ports, I/O
+  requests and tasks are kept in the program's own memory, SetFunction(),
+  MakeLibrary() and AddTask() work for 68k code, and the bridging of BOOPSI
+  classes, GadTools gadgets, requesters, menus, ASL and commodities was
+  corrected and completed. New bridges cover datatypes, iffparse, input
+  handlers and IPv4 bsdsocket, and the chipset register emulation was
+  gathered into one module with DMA and interrupt control.
+- Added m68kjit.library, an optional JIT execution engine for m68kemu on
+  AArch64, with a complete software MC68040 FPU including the transcendental
+  instructions.
+- audio.device now mixes the four Paula channels into one shared AHI stream,
+  and timer.device serves UNIT_ECLOCK and UNIT_WAITECLOCK waits.
+- Brought a number of system functions in line with AmigaOS behaviour while
+  testing 68k software: pen allocation, Text(), TextLength() and area fills in
+  graphics, SetEditHook(), ScreenPosition() and requesters in intuition,
+  commodities, gadtools, and seglist and hunk relocation handling in dos.
+- Fixed fat locking, truncation and write position handling, and ahi.device
+  request aborts.
+
+
+Andreas W. Just
+
+- Added a family of new Zune classes: Ruler, Timecode, Duration, Curve,
+  Waveform (with envelopes and range selection), PatternGrid, Status, Stepper
+  and SlideSwitch, plus LED rendering in Lamp.mcc, a segmented Levelmeter
+  style and configurable QRCode colours.
+- Documented almost the whole of muimaster and the bundled MCC classes in
+  AutoDocs, along with the network commands (ARP, IP, netstat, nslookup,
+  routing, NAT and SSH tools) and the Workbench tools and commodities.
+- Implemented the built-in ARexx commands of Zune applications, and added a
+  line-number gutter to the Editor and an optional QR code to About AROS.
+- console.device: fixed GimmeZeroZero window dimensions and selection
+  coordinates, autowrap commands and CSI parsing.
+- Hardened the datatypes (picture, PNG, JPEG, text, AmigaGuide and descriptor
+  loading) against bad input, and fixed multi-assign handling in dos, Mount
+  and Protect.
+
+
+Jaime Dias
+
+- AROSTCP: a long RFC conformance and performance series over the existing
+  TCP, IPv4 and IPv6 code, accompanied by network unit tests. It corrected
+  the stack's SACK loss recovery, CUBIC start-up, ECN, IPv6 path MTU handling,
+  routing through routers, multicast delivery, address lifecycle, link-scope
+  zones, raw sockets and ancillary data, and the resolver's query handling.
+- New in AROSTCP from this series: RACK loss detection and tail loss probes,
+  HyStart++, RFC 5961 challenge ACKs, IPv4 path MTU discovery with black-hole
+  detection, TCP_INFO, millisecond RTT timing, RFC 5227 IPv4 address conflict
+  detection and neighbour reachability, IP_PKTINFO, IP_RECVTTL, ICMP6_FILTER
+  and IPV6_CHECKSUM socket options, and RFC 4191 router preferences.
+- mdnsd: dual-stack IPv6 mDNS, DNS-SD subtypes and a native dnssd.library,
+  which replaces bonami.library; .local names now resolve through the normal
+  resolver.
+- Hosted: ALSA audio capture and full duplex for AHI, a monotonic host clock
+  for timer.device, XSAVE state preserved across task switches on
+  linux-x86_64, and tap.device link reporting.
+- Fixed CAMD receive overflow and timer handling, the amiga-m68k clocks, and
+  Bluetooth local name handling.
+
+
+Fabian Schmieder
+
+- Started an ESP32-P4 port: a native boot core with a first board profile,
+  verified boot modules from a flash partition, A/B trial boots, cache
+  maintenance, I2C, and support for its GMAC in the existing dwmac.device.
+- Added SCP and SFTP support to sshd, and hardened sshd and libssh.
+- Networking: DHCP client lease and renewal fixes, carrier events in
+  e1000.device, AROSTCP route and ARP fixes, and a run of WirelessManager
+  scan and memory fixes.
+- Kernel and exec: TLSF accounting and initialisation fixes, ChildWait() and
+  task creation failure paths, SMP-safe CheckSignal() and EndNotify(), and
+  shared single-precision and soft-float ABI support for RISC-V.
+- Also added link() to posixc, made TIFF writing work, exposed GPT partition
+  GUIDs from partition.library, added a TryBoot command for the Raspberry Pi,
+  and moved AArch64 to gcc 16.2.0 and binutils 2.47.
+
+
+Tomasz Staniak
+
+- Zune: Linktext.mcc for links inside wrapped text, Stepslider.mcc,
+  placeholder text in string fields, shortened text that does not fit, and
+  list sorting by clicking a column title.
+- OpenGL: egl.library 2.3 with GLES profiles, pbuffer and surfaceless
+  contexts, shared GL contexts, and presentation that respects window
+  clipping.
+- A long series of posixc, stdc and pthread fixes (descriptor reservation,
+  flock(), exec argument and ID handling, per-thread errno), plus fat fixes
+  for full directories, modification dates and cache flushing.
+- Reduced needless recomposition in gfx.hidd, made the Opaque commodity
+  robust, and put pictures on the clipboard as ILBM from picture.datatype.
+
+
+terminills
+
+- Printing: a print spooler (printspool.device and PrintQueue), network
+  printing through ipp.device with a FindPrinters tool, and a PDF printer
+  driver.
+- Added a notification server with a prefs editor and C:Notify, and
+  application.library implementing the AmigaOS 4 application API.
+- amdgpu: RADV Vulkan and RadeonSI as on-demand driver modules, video decode
+  in the RadeonSI module, compute device registration, and an
+  HDMI/DisplayPort audio driver for AMD display adapters.
+- New drivers: uvc.class for USB cameras (with a VHI library per camera),
+  cxgb.device for Chelsio T3 10GbE adapters, a HID-over-I2C pointer driver,
+  and Xbox One/Series and DualSense controller support.
+- m68kemu: real library bases, 68k libraries, BOOPSI and ReAction support,
+  and programs started from Workbench, which let SysInfo, Directory Opus 5 and
+  Blitz programs run.
+- Also: DejaVu Sans Mono, Noto Sans CJK and Noto Color Emoji fonts with
+  colour glyph rendering in diskfont and freetype2, an invariant-TSC clock on
+  PC, exact floating point formatting and parsing in stdc, 64-bit packets in
+  ram-handler, and ReAction gadget class fixes.
+
+
+Bo Ståle Kopperud
+
+- Raspberry Pi: hardware video decoding through VCHIQ/MMAL on the Pi 1-4 and
+  HEVC on the Pi 4 and 5, video planes below screens, the onboard Bluetooth
+  transport extended to the Pi 4, 5 and 500, classic HID keyboards in the
+  Bluetooth stack, the Camera Module 3 as a VHI driver, PWM, SPI and I2C
+  buses from the device tree, GPIO pulls and edge interrupts on the Pi 5, and
+  an smsc95xx driver for the on-board LAN of the Pi 1-3.
+- usb2otg gained isochronous transfers and SMP fixes, bwfm WiFi is now
+  interrupt driven, and lan78xx gained flow control and SMP locking.
+- AArch64: NEON CopyMem(), Disable()/Enable() without a system call, GIC
+  interrupt targeting fixes and safe per-CPU data access when tasks migrate.
+
+
+Matthias Rustler
+
+- MultiView: BACKDROP, BOOKMARK, IMMEDIATE and REPEAT support, an own screen,
+  an empty window with load error reporting, and a split of its source into
+  modules.
+- Clock gained a digital display, date, seconds and the options of the
+  AmigaOS version; ScreenGrabber gained ReadArgs support and a DELAY option;
+  Dir gained its interactive mode commands.
+- Fullscreen mode for the X11 and SDL display drivers, SDL keyboard, mouse
+  wheel and pointer fixes, and generated help guides for the System and Rexxc
+  programs.
+
+
+Gareth Davidson
+
+- Added GPT creation and installation support, and made the Installer
+  preserve partition tables.
+- A robustness pass over the storage drivers (ata, ahci, nvme, virtio and
+  hostdisk): request ownership, cache flushing, SCSI replies and failed
+  start-up handling.
+- Reworked PFSDoctor's recovery of damaged volumes, fixed fat rename and
+  filename handling, the Windows and Unix hosted filesystems, and updated the
+  speech tables to narrator-ts 0.3.0.
+
+
+Espen Otterstad
+
+- RISC-V: made rv32 and rv64 share the kernel, exec and C runtime sources of
+  the existing riscv-native tree, and added a QEMU virt platform for RV32 in
+  machine mode and an RP2350 (RISC-V) target with a run-time FPU switch.
+- Fixed soft link handling in Copy, Delete, sfs and ram-handler, and the ALL
+  directory walks of Dir, List and Copy.
+
+
+Also deserving mention: Ashahell added the e1000e family to the e1000 driver
+and fixed its SMP and interrupt-context handling; Willem Drijver fixed
+SystemTagList() command strings, FPU/AMMX register saving on m68k and several
+dos and exec details; Nicolas Ramz fixed exec pools, CD32 playback arguments
+and classic screen bitmap layouts; Bernie Innocenti fixed the 68040 and 68060
+support code installation and HUNK_RELRELOC32 relocation; Stefan Reinauer
+added ODFileSystem as an optional optical filesystem; Fabrizio Rossini began
+an IntelHD 2D driver port; weissms fixed the PowerPC and Sam4x0 builds; John
+Knipper fixed lstat() and the emulated Mesa allocator; Jaroslav Pulchart fixed
+file sizes above 4 GiB on 32-bit systems, Run and ata PIO writes; Luo Jia
+improved RustSBI support on RISC-V; Krzysztof Smiechowicz sped up MetaMake
+target lookup; Henning Kiel fixed the hosted build on Apple Silicon; serk118
+fixed EHCI realtime isochronous transfers; and Shivangi Thaker, Grzegorz
+Murdzek, Ed Sahakian, Dimitris Panokostas and Andrzej "retrofaza" Subocz
+contributed fixes to stdc, graphics, econsole, gadtools and the Polish locale.
