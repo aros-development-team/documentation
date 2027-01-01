@@ -451,6 +451,9 @@ class AutoDoc:
         Arguments:
         filehandle - filehandle of a file to write the autodoc in
         path_to_lib - relative path from target document to directory with library documents
+
+        The links are anonymous (trailing ``__``). Named ones would define
+        targets which clash with section titles and with each other.
         """
 
         if "XREF" in self.titles and len(self.titles["XREF"]) > 0:
@@ -470,26 +473,26 @@ class AutoDoc:
 
     def write_xref_function(self, fdesc, libname, funcname, path_to_lib):
         """Write a cross-reference to a library function."""
-        fdesc.write("`%s.library/%s() <%s/%s#%s>`_ " % (libname, funcname, path_to_lib, libname, funcname.lower()))
+        fdesc.write("`%s.library/%s() <%s/%s#%s>`__ " % (libname, funcname, path_to_lib, libname, funcname.lower()))
 
     def write_xref_localfunction(self, fdesc, funcname):
         """Link only to a function emitted on the same module page."""
         target = funcname + "()"
         if target in getattr(self, "module_local_names", ()):
             from docutils import nodes
-            fdesc.write("`%s() <#%s>`_ " % (funcname, nodes.make_id(target)))
+            fdesc.write("`%s() <#%s>`__ " % (funcname, nodes.make_id(target)))
         else:
             fdesc.write("``%s()`` " % (funcname))
 
     def write_xref_header(self, fdesc, name):
         """Write a cross-reference to a header file."""
-        fdesc.write("`%s </documentation/headerfiles/%s>`_ " % (name, name))
+        fdesc.write("`%s </documentation/headerfiles/%s>`__ " % (name, name))
 
     def write_xref_string(self, fdesc, name):
         """Link on-page symbols; leave other identifiers as literals."""
         if name in getattr(self, "module_local_names", ()):
             from docutils import nodes
-            fdesc.write("`%s <#%s>`_ " % (name, nodes.make_id(name)))
+            fdesc.write("`%s <#%s>`__ " % (name, nodes.make_id(name)))
         else:
             fdesc.write("``%s`` " % (name))
 
@@ -550,7 +553,7 @@ class ShellAutoDoc(AutoDoc):
 
     def write_xref_string(self, fdesc, name):
         """Write a Shell-command cross-reference as a literal command name."""
-        fdesc.write("`%s <%s>`_ " % (name, name.lower()))
+        fdesc.write("`%s <%s>`__ " % (name, name.lower()))
 
 
 class LibAutoDoc(AutoDoc):
