@@ -163,10 +163,9 @@ at least one space before and after the \|::
 
   Example: dir | othercommand
 
-But what if the second command wants to read the input from a file? The
-solution is to use the fake device 'in:'::
+If you want to view the output pagewise you can use the 'more' command with a pipe::
 
-  Example: dir | more in:
+  Example: list | more
 
 
 Special devices
