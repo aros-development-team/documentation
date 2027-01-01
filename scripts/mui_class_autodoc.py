@@ -8,8 +8,16 @@ SOURCE_FILES = ("list.c", "listview.c", "panelgroup.c", "string.c", "window.c")
 SECTIONS = {"NAME", "SUPERCLASS", "DESCRIPTION", "SYNOPSIS", "FUNCTION",
             "INPUTS", "TAGS", "RESULT", "NOTES", "EXAMPLE", "BUGS",
             "SEE ALSO", "INTERNALS", "HISTORY", "METHODS", "ATTRIBUTES"}
+# Underscores only act as markup at the end of a word (``name_``), so those
+# inside identifiers such as MUIA_List_Active are left alone.
+RST_MARKUP = re.compile(r"[\\*`|]|_(?![^\W_])")
 HEADER = re.compile(r"^/\*{6}\s*(?P<class_name>[A-Za-z][A-Za-z0-9_]*)\.(?P<family>mui|mcc)/"
                     r"(?P<symbol>MUI[ACM]_[A-Za-z0-9_]+)\s+\*+\s*$", re.M)
+
+
+def _escape_rst(text):
+    """Escape characters which ReST would interpret as inline markup."""
+    return RST_MARKUP.sub(r"\\\g<0>", text)
 
 
 def _candidate_source_files(source_dir):
@@ -105,7 +113,8 @@ def write_mui_docs(source_dir, target_dir, mcc_root=None):
     """Generate per-class ReST pages and an index for MUI AutoDocs.
 
     Skip NAME, INTERNALS, and HISTORY sections in output, render SYNOPSIS
-    as literal text, and write UTF-8 files. Return the entry and class counts.
+    as literal text, escape ReST markup in all other sections, and write
+    UTF-8 files. Return the entry and class counts.
     """
     docs = read_mui_docs(source_dir, mcc_root)
     target = Path(target_dir)
@@ -129,7 +138,7 @@ def write_mui_docs(source_dir, target_dir, mcc_root=None):
                 if heading == "SYNOPSIS":
                     lines.extend(["::", ""] + ["   " + x for x in body.splitlines()])
                 else:
-                    lines.extend(["| " + x for x in body.splitlines()])
+                    lines.extend(["| " + _escape_rst(x) for x in body.splitlines()])
                 lines.append("")
         filename = slug + ".en.rst"
         (target / filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
