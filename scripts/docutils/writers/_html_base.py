@@ -1535,8 +1535,9 @@ class HTMLTranslator(nodes.NodeVisitor):
                 segments = path.split('/')
                 last = segments[-1]
 
-                # Add suffix if no file extension and not ending with '/'
-                if '.' not in last and not path.endswith('/'):
+                # Add suffix if no file extension and not ending with '/'.
+                # An empty path is a link within the same page ("#anchor").
+                if path and '.' not in last and not path.endswith('/'):
                     path += '.' + self.settings.target_suffix
 
                 href = path + ('#' + fragment if fragment else '')
