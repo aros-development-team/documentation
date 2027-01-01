@@ -659,8 +659,26 @@ class LibAutoDoc(AutoDoc):
                 self.titles["SYNOPSIS"] = syn
             #else => use normal text autodoc format
 
+        if legacy:
+            self._use_first_legacy_name()
+
         if "\n" in self.docname:
             self.rst_title = " ".join(self.docname.split())
+
+    def _use_first_legacy_name(self):
+        """Name an entry with several ``name -- description`` lines after the first.
+
+        The further names are variants such as varargs stubs, which are shown
+        in the synopsis. Joining all lines would give an unusable title.
+        """
+        lines = self.docname.splitlines()
+        names = [re.match(r"\s*(\w+)\s+--\s", line) for line in lines]
+        if len(lines) < 2 or not all(names):
+            return
+        funcname = names[0].group(1)
+        if re.search(r"\b" + funcname + r"\s*\(", self.titles.get("SYNOPSIS", "")):
+            self.docname = funcname + "()"
+            self.docfilename = self.docname.lower()
 
     def write(self, fdesc, titles):
         """Write autodoc to file.
